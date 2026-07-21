@@ -1,0 +1,473 @@
+/* =========================================================================
+   CARTOUCHE — daily historical-map guessing game
+   One puzzle per day, chosen deterministically from CARTOUCHE_PUZZLES.
+   Pure client-side: no build step, no backend. Progress + stats live in
+   localStorage. Works from file:// or any static host (GitHub Pages).
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  const PUZZLES   = window.CARTOUCHE_PUZZLES;
+  const COUNTRIES = window.CARTOUCHE_COUNTRIES;
+
+  // Zoom schedule: background-size % per stage (index 0 = tightest crop).
+  const STAGES = [550, 420, 320, 230, 165, 120, 100];
+  const MAX_GUESSES = 6;
+
+  // Day 1 of Cartouche. Puzzle for a given day = PUZZLES[dayIndex % PUZZLES.length].
+  const EPOCH = new Date(2026, 6, 21); // 2026-07-21, local midnight (month is 0-based)
+
+  const K_PLAY     = "cartouche:play:";      // + dateKey  -> daily play state
+  const K_PRACTICE = "cartouche:practice:";  // + puzzleId -> archive/practice state
+  const K_STATS    = "cartouche:stats";
+  const SITE_URL   = location.origin && location.origin !== "null"
+    ? location.origin + location.pathname
+    : "https://github.com/  (Cartouche)";
+
+  /* ---------------------------- date / day helpers ---------------------------- */
+  function dayIndexOf(date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    return Math.round((d - EPOCH) / 86400000);
+  }
+  function dateOfDayIndex(idx) {
+    const d = new Date(EPOCH); d.setDate(d.getDate() + idx); return d;
+  }
+  function dateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${dd}`;
+  }
+  function longDate(date) {
+    return date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  }
+  function puzzleForDay(idx) {
+    const n = PUZZLES.length;
+    return PUZZLES[((idx % n) + n) % n];
+  }
+
+  /* ---------------------------- Wikimedia URLs ---------------------------- */
+  function encFile(file) { return encodeURIComponent(file.replace(/ /g, "_")); }
+  function imageURL(file, width) {
+    return `https://commons.wikimedia.org/wiki/Special:FilePath/${encFile(file)}?width=${width || 1600}`;
+  }
+  function sourceURL(file) {
+    return `https://commons.wikimedia.org/wiki/File:${encFile(file)}`;
+  }
+
+  /* ---------------------------- geo helpers ---------------------------- */
+  const R = 6371, MAX_KM = 20015;
+  const toRad = d => d * Math.PI / 180;
+  function haversineKm(a1, o1, a2, o2) {
+    const dLat = toRad(a2 - a1), dLng = toRad(o2 - o1);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a1)) * Math.cos(toRad(a2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  }
+  function bearing(a1, o1, a2, o2) {
+    const y = Math.sin(toRad(o2 - o1)) * Math.cos(toRad(a2));
+    const x = Math.cos(toRad(a1)) * Math.sin(toRad(a2)) - Math.sin(toRad(a1)) * Math.cos(toRad(a2)) * Math.cos(toRad(o2 - o1));
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+  const ARROWS_EMOJI = ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"];
+  const arrowIdx = deg => Math.round(deg / 45) % 8;
+  function proximityUnits(dist) { // 0..5 green squares
+    return Math.max(0, Math.min(5, Math.round((1 - dist / MAX_KM) * 5)));
+  }
+
+  function findCountry(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    return COUNTRIES.find(c => c.name.toLowerCase() === q || c.aliases.some(a => a === q)) || null;
+  }
+  function isCorrect(puzzle, country) {
+    return puzzle.accept.includes(country.name.toLowerCase()) ||
+           puzzle.accept.some(a => country.aliases.includes(a));
+  }
+
+  /* ---------------------------- storage ---------------------------- */
+  function read(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  }
+  function write(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* ignore */ }
+  }
+  function defaultStats() {
+    return { played: 0, wins: 0, curStreak: 0, maxStreak: 0, lastDay: null, dist: { 1:0,2:0,3:0,4:0,5:0,6:0, X:0 } };
+  }
+
+  /* ---------------------------- state ---------------------------- */
+  const todayIndex = dayIndexOf(new Date());
+  let state = null;
+
+  function playKeyFor(st) {
+    return st.mode === "daily" ? K_PLAY + st.dateKey : K_PRACTICE + st.puzzle.id;
+  }
+
+  function newState(dayIdx, mode) {
+    const date = dateOfDayIndex(dayIdx);
+    const puzzle = puzzleForDay(dayIdx);
+    const st = {
+      mode,                     // "daily" | "practice"
+      dayIndex: dayIdx,
+      dateKey: dateKey(date),
+      date,
+      puzzle,
+      stage: 0,
+      guesses: [],
+      done: false,
+      won: false,
+      counted: false
+    };
+    const saved = read(playKeyFor(st), null);
+    if (saved && saved.puzzleId === puzzle.id) {
+      st.stage = saved.stage;
+      st.guesses = saved.guesses || [];
+      st.done = !!saved.done;
+      st.won = !!saved.won;
+      st.counted = !!saved.counted;
+    }
+    return st;
+  }
+
+  function persist() {
+    write(playKeyFor(state), {
+      puzzleId: state.puzzle.id,
+      stage: state.stage,
+      guesses: state.guesses,
+      done: state.done,
+      won: state.won,
+      counted: state.counted
+    });
+  }
+
+  /* ---------------------------- DOM refs ---------------------------- */
+  const $ = id => document.getElementById(id);
+  const el = {
+    viewport: $("viewport"), crop: $("mapCrop"),
+    guessCount: $("guessCount"), seals: $("seals"),
+    input: $("guessInput"), btn: $("guessBtn"), suggest: $("suggestions"),
+    msg: $("msg"), log: $("log"),
+    reveal: $("reveal"), revealTitle: $("revealTitle"), revealMeta: $("revealMeta"),
+    revealFact: $("revealFact"), revealSource: $("revealSource"),
+    resultActions: $("resultActions"), shareBtn: $("shareBtn"), countdown: $("countdown"),
+    dayNum: $("dayNum"), dayDate: $("dayDate"), dayMode: $("dayMode"),
+    toast: $("toast")
+  };
+
+  /* ---------------------------- rendering ---------------------------- */
+  let cropToken = 0;
+  function renderCrop() {
+    const p = state.puzzle;
+    const url = imageURL(p.file);
+    const token = ++cropToken;
+    el.viewport.classList.add("loading");
+    const pre = new Image();
+    pre.onload = () => {
+      if (token !== cropToken) return; // a newer puzzle started loading
+      el.viewport.classList.remove("loading");
+    };
+    pre.onerror = () => { if (token === cropToken) el.viewport.classList.remove("loading"); };
+    pre.src = url;
+    el.crop.style.backgroundImage = `url("${url}")`;
+    el.crop.style.backgroundSize = `${STAGES[state.stage]}% auto`;
+    el.crop.style.backgroundPosition = `${p.focus.x}% ${p.focus.y}%`;
+  }
+  function renderSeals() {
+    el.seals.innerHTML = "";
+    for (let i = 0; i < MAX_GUESSES; i++) {
+      const d = document.createElement("span");
+      d.className = "seal-dot";
+      if (state.won && i === state.guesses.length - 1) d.classList.add("won");
+      else if (i < state.guesses.length) d.classList.add("used");
+      el.seals.appendChild(d);
+    }
+  }
+  function renderGuessCount() {
+    el.guessCount.textContent = state.done
+      ? (state.won ? "Solved" : "Out of guesses")
+      : `Guess ${state.guesses.length + 1} of ${MAX_GUESSES}`;
+  }
+  function renderDayStrip() {
+    el.dayNum.textContent = `Cartouche #${state.dayIndex + 1}`;
+    el.dayDate.textContent = longDate(state.date);
+    el.dayMode.hidden = state.mode !== "practice";
+  }
+  function renderLog() {
+    el.log.innerHTML = "";
+    state.guesses.forEach(g => appendLog(g, false));
+  }
+  function appendLog(g, animate) {
+    const li = document.createElement("li");
+    if (g.correct) li.className = "correct";
+    else li.className = g.dist < 2000 ? "close" : g.dist > 7000 ? "far" : "";
+    if (!animate) li.style.animation = "none";
+    if (g.correct) {
+      li.innerHTML = `<span class="name">${g.name} — that's it 🎯</span>`;
+    } else {
+      const units = proximityUnits(g.dist);
+      const prox = "▰".repeat(units) + "▱".repeat(5 - units);
+      li.innerHTML = `
+        <span class="name">${g.name}</span>
+        <span class="prox">${prox}</span>
+        <span class="dist">${Math.round(g.dist).toLocaleString()} km</span>
+        <span class="dir">${ARROWS[arrowIdx(g.dir)]}</span>`;
+    }
+    el.log.prepend(li);
+  }
+
+  function render() {
+    renderDayStrip();
+    renderCrop();
+    renderSeals();
+    renderGuessCount();
+    renderLog();
+    el.msg.textContent = "";
+    el.reveal.hidden = true;
+    el.input.value = "";
+    hideSuggestions();
+    if (state.done) {
+      finishUI(false);
+    } else {
+      el.input.disabled = false;
+      el.btn.disabled = false;
+      el.input.focus({ preventScroll: true });
+    }
+  }
+
+  /* ---------------------------- guessing ---------------------------- */
+  function submitGuess() {
+    if (state.done) return;
+    const raw = el.input.value;
+    const country = findCountry(raw);
+    if (!country) {
+      el.msg.textContent = `I don't recognize "${raw.trim()}" — try a country name.`;
+      return;
+    }
+    el.msg.textContent = "";
+    const p = state.puzzle;
+    const correct = isCorrect(p, country);
+    const dist = haversineKm(country.lat, country.lng, p.target.lat, p.target.lng);
+    const dir = bearing(country.lat, country.lng, p.target.lat, p.target.lng);
+    const g = { name: country.name, dist, dir, correct };
+    state.guesses.push(g);
+    appendLog(g, true);
+    el.input.value = "";
+    hideSuggestions();
+
+    if (correct) {
+      state.done = true; state.won = true;
+      finishUI(true); persist(); return;
+    }
+    state.stage = Math.min(state.stage + 1, STAGES.length - 1);
+    renderCrop(); renderSeals(); renderGuessCount();
+    if (state.guesses.length >= MAX_GUESSES) {
+      state.done = true; state.won = false;
+      finishUI(true);
+    }
+    persist();
+  }
+
+  function finishUI(justFinished) {
+    el.input.disabled = true;
+    el.btn.disabled = true;
+    state.stage = STAGES.length - 1;
+    renderSeals(); renderGuessCount(); renderCrop();
+
+    const p = state.puzzle;
+    el.revealTitle.textContent = (state.won ? "Solved — " : "Revealed — ") + p.title;
+    el.revealMeta.textContent = `${p.maker} · ${p.year}`;
+    el.revealFact.textContent = p.fact;
+    el.revealSource.href = sourceURL(p.file);
+    el.reveal.hidden = false;
+
+    el.msg.textContent = state.won
+      ? `Found it in ${state.guesses.length} guess${state.guesses.length === 1 ? "" : "es"}.`
+      : `Out of guesses — the answer was ${p.answerDisplay}.`;
+
+    if (state.mode === "daily" && justFinished && !state.counted) {
+      recordStats();
+      state.counted = true;
+    }
+    startCountdown();
+  }
+
+  /* ---------------------------- stats ---------------------------- */
+  function recordStats() {
+    const s = read(K_STATS, defaultStats());
+    s.played += 1;
+    if (state.won) {
+      s.wins += 1;
+      s.dist[state.guesses.length] = (s.dist[state.guesses.length] || 0) + 1;
+      s.curStreak = (s.lastDay === state.dayIndex - 1) ? s.curStreak + 1 : 1;
+    } else {
+      s.dist.X = (s.dist.X || 0) + 1;
+      s.curStreak = 0;
+    }
+    s.maxStreak = Math.max(s.maxStreak, s.curStreak);
+    s.lastDay = state.dayIndex;
+    write(K_STATS, s);
+  }
+
+  /* ---------------------------- countdown ---------------------------- */
+  let countdownTimer = null;
+  function startCountdown() {
+    if (state.mode !== "daily") { el.countdown.textContent = ""; return; }
+    clearInterval(countdownTimer);
+    const tick = () => {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      let s = Math.max(0, Math.floor((next - now) / 1000));
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      el.countdown.innerHTML = `Next map in <b>${h}:${m}:${ss}</b>`;
+    };
+    tick();
+    countdownTimer = setInterval(tick, 1000);
+  }
+
+  /* ---------------------------- share ---------------------------- */
+  function buildShare() {
+    const p = state.puzzle;
+    const head = `Cartouche #${state.dayIndex + 1}  ${state.won ? state.guesses.length : "X"}/${MAX_GUESSES}`;
+    const rows = state.guesses.map(g => {
+      if (g.correct) return "🟩🟩🟩🟩🟩🎯";
+      const u = proximityUnits(g.dist);
+      return "🟩".repeat(u) + "⬜".repeat(5 - u) + ARROWS_EMOJI[arrowIdx(g.dir)];
+    });
+    return `${head}\n${rows.join("\n")}\n${SITE_URL}`;
+  }
+  async function share() {
+    const text = buildShare();
+    try {
+      if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch { /* fall through to clipboard */ }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("Result copied to clipboard");
+    } catch {
+      toast("Copy failed — long-press to copy", text);
+    }
+  }
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2200);
+  }
+
+  /* ---------------------------- autocomplete ---------------------------- */
+  let hiIndex = -1;
+  function hideSuggestions() { el.suggest.hidden = true; el.suggest.innerHTML = ""; hiIndex = -1; }
+  el.input.addEventListener("input", () => {
+    const q = el.input.value.trim().toLowerCase();
+    if (!q) { hideSuggestions(); return; }
+    const matches = COUNTRIES.filter(c =>
+      c.name.toLowerCase().includes(q) || c.aliases.some(a => a.includes(q))
+    ).slice(0, 7);
+    if (!matches.length) { hideSuggestions(); return; }
+    el.suggest.innerHTML = "";
+    matches.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = c.name;
+      b.addEventListener("click", () => { el.input.value = c.name; hideSuggestions(); submitGuess(); });
+      el.suggest.appendChild(b);
+    });
+    el.suggest.hidden = false;
+    hiIndex = -1;
+  });
+  el.input.addEventListener("keydown", e => {
+    const items = [...el.suggest.querySelectorAll("button")];
+    if (e.key === "ArrowDown" && items.length) {
+      e.preventDefault(); hiIndex = Math.min(hiIndex + 1, items.length - 1);
+      items.forEach((it, i) => it.classList.toggle("hi", i === hiIndex));
+      items[hiIndex].scrollIntoView({ block: "nearest" });
+    } else if (e.key === "ArrowUp" && items.length) {
+      e.preventDefault(); hiIndex = Math.max(hiIndex - 1, 0);
+      items.forEach((it, i) => it.classList.toggle("hi", i === hiIndex));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (hiIndex >= 0 && items[hiIndex]) items[hiIndex].click();
+      else { hideSuggestions(); submitGuess(); }
+    } else if (e.key === "Escape") {
+      hideSuggestions();
+    }
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".input-wrap")) hideSuggestions(); });
+  el.btn.addEventListener("click", submitGuess);
+  el.shareBtn.addEventListener("click", share);
+
+  /* ---------------------------- modals ---------------------------- */
+  function openModal(id) { $(id).hidden = false; }
+  function closeModal(id) { $(id).hidden = true; }
+  document.querySelectorAll("[data-open]").forEach(b =>
+    b.addEventListener("click", () => {
+      const id = b.getAttribute("data-open");
+      if (id === "statsModal") renderStatsModal();
+      if (id === "archiveModal") renderArchive();
+      openModal(id);
+    }));
+  document.querySelectorAll("[data-close]").forEach(b =>
+    b.addEventListener("click", () => closeModal(b.getAttribute("data-close"))));
+  document.querySelectorAll(".modal-backdrop").forEach(bd =>
+    bd.addEventListener("click", e => { if (e.target === bd) bd.hidden = true; }));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.querySelectorAll(".modal-backdrop").forEach(bd => bd.hidden = true);
+  });
+
+  function renderStatsModal() {
+    const s = read(K_STATS, defaultStats());
+    const winPct = s.played ? Math.round((s.wins / s.played) * 100) : 0;
+    $("statPlayed").textContent = s.played;
+    $("statWin").textContent = winPct;
+    $("statCur").textContent = s.curStreak;
+    $("statMax").textContent = s.maxStreak;
+    const maxCount = Math.max(1, ...[1,2,3,4,5,6].map(k => s.dist[k] || 0), s.dist.X || 0);
+    const rows = [1,2,3,4,5,6].map(k => distRow(k, s.dist[k] || 0, maxCount, false))
+      .concat(distRow("✗", s.dist.X || 0, maxCount, true));
+    $("distRows").innerHTML = rows.join("");
+  }
+  function distRow(label, count, max, isFail) {
+    const w = 100 * count / max;
+    return `<div class="dist-row"><span class="k">${label}</span>
+      <span class="bar ${count === 0 ? "zero" : (isFail ? "" : "hit")}" style="width:${Math.max(8, w)}%">${count}</span></div>`;
+  }
+
+  function renderArchive() {
+    const list = $("archiveList");
+    list.innerHTML = "";
+    for (let i = todayIndex; i >= 0; i--) {
+      const date = dateOfDayIndex(i);
+      const pz = puzzleForDay(i);
+      const isToday = i === todayIndex;
+      const saved = read(isToday ? K_PLAY + dateKey(date) : K_PRACTICE + pz.id, null);
+      const solved = saved && saved.puzzleId === pz.id && saved.done;
+      const b = document.createElement("button");
+      b.className = "archive-item";
+      const status = isToday
+        ? '<span class="ad">Today</span>'
+        : (solved
+            ? `<span class="ad">${saved.won ? '<span class="tick">✓ solved</span>' : '<span class="cross">✗ revealed</span>'}</span>`
+            : '<span class="ad">practice</span>');
+      b.innerHTML = `<span class="an">#${i + 1}</span>${status}<span>${longDate(date)}</span>`;
+      b.addEventListener("click", () => { loadDay(i); closeModal("archiveModal"); });
+      list.appendChild(b);
+    }
+  }
+
+  /* ---------------------------- boot / navigation ---------------------------- */
+  function loadDay(dayIdx) {
+    const mode = dayIdx === todayIndex ? "daily" : "practice";
+    state = newState(dayIdx, mode);
+    render();
+  }
+
+  loadDay(todayIndex);
+})();

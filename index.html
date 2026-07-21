@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartouche — guess the place from the map</title>
+<meta name="description" content="A daily geography game: name the place hidden in a real antique map. Six guesses; every wrong one pulls the map back out. Public-domain maps from Wikimedia Commons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/cartouche.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <span class="brand">CARTOUCHE</span>
+    <div class="icon-btns">
+      <button class="icon-btn" data-open="howtoModal" title="How to play" aria-label="How to play">?</button>
+      <button class="icon-btn" data-open="archiveModal" title="Archive" aria-label="Archive">▤</button>
+      <button class="icon-btn" data-open="statsModal" title="Statistics" aria-label="Statistics">▦</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>Guess the place from the map</h1>
+    <p class="tagline">A cropped antique map. Six guesses. Every wrong one pulls the map back.</p>
+    <div class="daystrip">
+      <span class="num" id="dayNum">Cartouche #1</span>
+      <span id="dayDate">—</span>
+      <span class="practice" id="dayMode" hidden>Practice</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="frame">
+      <svg class="corner-mark tl" viewBox="0 0 24 24" fill="none" stroke="#2a2116" stroke-width="1.4">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/>
+      </svg>
+      <svg class="corner-mark tr" viewBox="0 0 24 24" fill="none" stroke="#2a2116" stroke-width="1.4">
+        <circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/>
+      </svg>
+      <div class="viewport" id="viewport">
+        <div class="map-crop" id="mapCrop"></div>
+      </div>
+      <div class="frame-caption">
+        <span id="guessCount">Guess 1 of 6</span>
+        <span class="seals" id="seals"></span>
+      </div>
+    </div>
+
+    <div class="guess-row">
+      <div class="input-wrap">
+        <input id="guessInput" type="text" placeholder="Type a country…" autocomplete="off" spellcheck="false" aria-label="Guess a country">
+        <div class="suggestions" id="suggestions" hidden></div>
+      </div>
+      <button id="guessBtn">Guess</button>
+    </div>
+
+    <p class="msg" id="msg"></p>
+
+    <ul class="log" id="log"></ul>
+
+    <div class="reveal" id="reveal" hidden>
+      <h2 id="revealTitle"></h2>
+      <p class="meta" id="revealMeta"></p>
+      <p id="revealFact"></p>
+      <p><a id="revealSource" href="#" target="_blank" rel="noopener">View the full map &amp; source →</a></p>
+      <div class="result-actions" id="resultActions">
+        <button class="btn" id="shareBtn">Share result</button>
+        <span class="countdown" id="countdown"></span>
+      </div>
+    </div>
+  </main>
+
+  <p class="credit">
+    Maps courtesy of the Library of Congress and Wikimedia Commons, all in the public domain.<br>
+    A new map every day. <a href="https://github.com/" target="_blank" rel="noopener">Source &amp; contributing →</a>
+  </p>
+</div>
+
+<!-- How to play -->
+<div class="modal-backdrop" id="howtoModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+    <button class="close-x" data-close="howtoModal" aria-label="Close">✕</button>
+    <h2 id="howtoTitle">How to play</h2>
+    <p>Each day shows one <b>real antique map</b>, cropped in tight. Name the country or region it depicts.</p>
+    <p>You get <b>six guesses</b>. Every wrong guess <b>zooms the map back out</b>, revealing more — including, eventually, the decorative title <i>cartouche</i> that often names the place.</p>
+    <h3>Reading the hints</h3>
+    <div class="legend">
+      <div><span class="sw" style="background:var(--seal)"></span> Far from the target (&gt; 7,000 km)</div>
+      <div><span class="sw" style="background:var(--brass)"></span> Getting warmer</div>
+      <div><span class="sw" style="background:var(--verdigris)"></span> Close (&lt; 2,000 km) — or correct</div>
+    </div>
+    <p>After each guess you'll see the <b>distance</b> to the answer, a <b>compass arrow</b> pointing toward it, and a <b>▰▰▱▱▱ proximity</b> bar. One map a day, the same for everyone.</p>
+    <p style="font-style:italic; color:var(--ink-soft)">Old maps span borders that no longer exist, so more than one modern country may be accepted.</p>
+  </div>
+</div>
+
+<!-- Statistics -->
+<div class="modal-backdrop" id="statsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <button class="close-x" data-close="statsModal" aria-label="Close">✕</button>
+    <h2 id="statsTitle">Statistics</h2>
+    <div class="stat-grid">
+      <div><span class="n" id="statPlayed">0</span><span class="l">Played</span></div>
+      <div><span class="n" id="statWin">0</span><span class="l">Win %</span></div>
+      <div><span class="n" id="statCur">0</span><span class="l">Streak</span></div>
+      <div><span class="n" id="statMax">0</span><span class="l">Best</span></div>
+    </div>
+    <h3>Guess distribution</h3>
+    <div class="dist-rows" id="distRows"></div>
+  </div>
+</div>
+
+<!-- Archive -->
+<div class="modal-backdrop" id="archiveModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="archiveTitle">
+    <button class="close-x" data-close="archiveModal" aria-label="Close">✕</button>
+    <h2 id="archiveTitle">Archive</h2>
+    <p style="font-size:14px; color:var(--ink-soft)">Replay past days for practice — only today's map counts toward your streak.</p>
+    <div class="archive-list" id="archiveList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/js/countries.js"></script>
+<script src="assets/js/puzzles.js"></script>
+<script src="assets/js/cartouche.js"></script>
+</body>
+</html>
