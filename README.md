@@ -68,8 +68,9 @@ toward your streak, keeping the "one map a day" promise intact.
 
 ## Adding maps
 
-The maps repository is designed to grow — more maps means more days before the
-rotation repeats. See **[maps/README.md](maps/README.md)**. In short:
+The maps repository ships with **39 public-domain maps** (over a month of daily
+play) and is designed to grow — more maps means more days before the rotation
+repeats. See **[maps/README.md](maps/README.md)**. In short:
 
 ```bash
 python scripts/add_map.py "Ortelius Poloniae"        # find candidates + licenses

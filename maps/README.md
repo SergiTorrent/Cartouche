@@ -73,5 +73,5 @@ python scripts/verify_maps.py
 ## Current maps
 
 Run `python scripts/verify_maps.py` for the live list and status. As shipped,
-the beta includes 16 maps — a bit over two weeks before the rotation repeats.
-Grow this list and the "days until repeat" grows with it.
+the beta includes 39 maps — over a month before the rotation repeats. Grow this
+list and the "days until repeat" grows with it.
