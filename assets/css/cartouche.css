@@ -113,6 +113,29 @@ h1{
 .daystrip .num{color:var(--brass); font-weight:600;}
 .daystrip .practice{color:var(--seal); font-weight:600; text-transform:uppercase; letter-spacing:.12em;}
 
+/* Hard-mode switch, on the main screen under the date */
+.hard-switch{
+  display:inline-flex; align-items:center; gap:8px;
+  margin-top:12px; cursor:pointer; user-select:none;
+  font-family:'JetBrains Mono', monospace; font-size:12px;
+  letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
+}
+.hard-switch input{position:absolute; opacity:0; width:0; height:0;}
+.hard-switch .track{
+  position:relative; width:38px; height:20px; border-radius:20px;
+  background:transparent; border:1px solid var(--parchment-shadow);
+  transition:background .2s, border-color .2s;
+}
+.hard-switch .knob{
+  position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%;
+  background:var(--parchment-shadow); transition:transform .2s, background .2s;
+}
+.hard-switch input:checked + .track{background:var(--seal); border-color:var(--seal);}
+.hard-switch input:checked + .track .knob{transform:translateX(18px); background:#fff;}
+.hard-switch input:focus-visible + .track{outline:2px solid var(--brass); outline-offset:2px;}
+.hard-switch input:checked ~ .hard-label{color:var(--seal); font-weight:600;}
+.hard-switch:hover .track{border-color:var(--brass);}
+
 /* ---- the map frame ---- */
 .frame{
   position:relative;

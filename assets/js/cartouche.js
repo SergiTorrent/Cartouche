@@ -476,10 +476,13 @@
     hardToggle.checked = hardSetting();
     hardToggle.addEventListener("change", () => {
       setHardSetting(hardToggle.checked);
-      // apply immediately if today's puzzle hasn't been started yet
+      // apply immediately if this puzzle hasn't been started yet; otherwise the
+      // mode is locked for it, so tell the player the change lands next time.
       if (state && state.guesses.length === 0 && !state.done) {
         state.hard = hardToggle.checked;
         renderLog();
+      } else if (state && state.hard !== hardToggle.checked) {
+        toast(hardToggle.checked ? "Hard mode on — applies to your next map" : "Hard mode off — applies to your next map");
       }
     });
   }
