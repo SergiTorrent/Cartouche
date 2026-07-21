@@ -16,6 +16,7 @@
   <div class="topbar">
     <span class="brand">CARTOUCHE</span>
     <div class="icon-btns">
+      <button class="icon-btn" id="themeBtn" title="Dark mode" aria-label="Toggle dark mode">☾</button>
       <button class="icon-btn" data-open="howtoModal" title="How to play" aria-label="How to play">?</button>
       <button class="icon-btn" data-open="archiveModal" title="Archive" aria-label="Archive">▤</button>
       <button class="icon-btn" data-open="statsModal" title="Statistics" aria-label="Statistics">▦</button>
@@ -101,6 +102,11 @@
     </ul>
     <p>The fuller the <b>▰▰▰▱▱</b> bar, the closer you are. Rows tint <span style="color:var(--verdigris);font-weight:600">green</span> as you get warm and <span style="color:var(--seal);font-weight:600">red</span> when you're far off.</p>
     <p style="font-style:italic; color:var(--ink-soft)">Old maps span borders that no longer exist, so a single map may accept more than one modern country. One map a day, the same for everyone.</p>
+    <h3>Hard mode</h3>
+    <label class="setting-row">
+      <input type="checkbox" id="hardToggle">
+      <span>Hide the compass arrow — distance and proximity only. Your shared result shows you played on hard.</span>
+    </label>
   </div>
 </div>
 

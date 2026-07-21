@@ -673,5 +673,47 @@ window.CARTOUCHE_PUZZLES = [
     year: "1681",
     maker: "Moses Pitt, The English Atlas",
     fact: "'La Plata' — the river of silver — was named for the metal Spain hoped flowed down it from the Andes; from that Latin 'argentum,' Argentina took its name."
+  },
+  {
+    id: "gallica-coree",
+    title: "Carte de la Corée",
+    image: "https://gallica.bnf.fr/iiif/ark:/12148/btv1b8468520p/f1/full/1500,/0/default.jpg",
+    source: "https://gallica.bnf.fr/ark:/12148/btv1b8468520p",
+    credit: "the Bibliothèque nationale de France (Gallica)",
+    focus: { x: 48, y: 52 },
+    target: { lat: 37, lng: 127.8 },
+    accept: ["south korea", "north korea"],
+    answerDisplay: "Korea",
+    year: "1737",
+    maker: "Jean-Baptiste Bourguignon d'Anville",
+    fact: "D'Anville drew Korea for Europe from Jesuit surveys smuggled out of the Qing court — for a century the most accurate map of the peninsula the West possessed."
+  },
+  {
+    id: "gallica-cochinchine-tonkin",
+    title: "Cochinchine et Tonkin",
+    image: "https://gallica.bnf.fr/iiif/ark:/12148/btv1b530814228/f1/full/1500,/0/default.jpg",
+    source: "https://gallica.bnf.fr/ark:/12148/btv1b530814228",
+    credit: "the Bibliothèque nationale de France (Gallica)",
+    focus: { x: 48, y: 55 },
+    target: { lat: 16, lng: 107 },
+    accept: ["vietnam", "laos", "cambodia"],
+    answerDisplay: "Vietnam / Indochina (also: Laos, Cambodia)",
+    year: "1860s",
+    maker: "French colonial cartography, Paris",
+    fact: "Cochinchina in the south and Tonkin in the north — the two ends of Vietnam that France seized first in the 1860s to assemble its colony of Indochina."
+  },
+  {
+    id: "gallica-suede-norvege",
+    title: "Suède, Danemarck et Norvège",
+    image: "https://gallica.bnf.fr/iiif/ark:/12148/btv1b53093477k/f1/full/1500,/0/default.jpg",
+    source: "https://gallica.bnf.fr/ark:/12148/btv1b53093477k",
+    credit: "the Bibliothèque nationale de France (Gallica)",
+    focus: { x: 58, y: 45 },
+    target: { lat: 62, lng: 16 },
+    accept: ["sweden", "norway", "denmark", "finland"],
+    answerDisplay: "Scandinavia (Sweden / Norway / Denmark)",
+    year: "1813",
+    maker: "Eustache Hérisson, Paris",
+    fact: "Printed in 1813 — a year before the Treaty of Kiel wrenched Norway away from Denmark and handed it to the Swedish crown."
   }
 ];
