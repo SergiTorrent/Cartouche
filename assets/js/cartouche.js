@@ -24,7 +24,7 @@
   const K_THEME    = "cartouche:theme";      // "dark" | "light" (absent = follow system)
   const SITE_URL   = location.origin && location.origin !== "null"
     ? location.origin + location.pathname
-    : "https://github.com/  (Cartouche)";
+    : "https://sergitorrent.github.io/Cartouche/";
 
   /* ---------------------------- date / day helpers ---------------------------- */
   function dayIndexOf(date) {
@@ -41,7 +41,8 @@
     return `${y}-${m}-${dd}`;
   }
   function longDate(date) {
-    return date.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    // Always English, regardless of the browser's language ("21 July 2026").
+    return date.toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" });
   }
   function puzzleForDay(idx) {
     const n = PUZZLES.length;
@@ -265,7 +266,7 @@
       li.innerHTML = `
         <span class="name">${g.name}</span>
         <span class="prox">${prox}</span>
-        <span class="dist">${Math.round(g.dist).toLocaleString()} km</span>
+        <span class="dist">${Math.round(g.dist).toLocaleString("en-US")} km</span>
         ${dir}`;
     }
     el.log.prepend(li);
