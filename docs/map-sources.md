@@ -28,7 +28,7 @@ The puzzle schema supports both shapes: a Wikimedia `file`, **or** a direct
 | **Wikimedia Commons** | PD per-file (stated on each file) | `Special:FilePath?width=` | none | **In use** (primary) |
 | **Library of Congress** — Geography & Map | "Free to use and reuse" for G&M digital collections | IIIF (`tile.loc.gov`) | none | **In use** (2nd source) |
 | **Gallica (BnF)** | Large PD holdings ("domaine public"); check per item | IIIF (`gallica.bnf.fr/iiif/ark:`) | none | Verified in browser; usable |
-| **NYPL Digital Collections** | PD items dedicated **CC0** | Repo API + image derivatives | **API token** required | **Pipeline ready** — set token & run |
+| **NYPL Digital Collections** | PD items dedicated **CC0** | Repo API + image derivatives | **API token** required | **In use** (4 maps) — set token & run |
 | **David Rumsey** | Free reuse **with attribution** — *not* CC0; post-1929 may be under copyright | IIIF (`davidrumsey.com`) | none | Use pre-1929 only, with care |
 
 ### Library of Congress (now integrated)

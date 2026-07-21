@@ -617,5 +617,61 @@ window.CARTOUCHE_PUZZLES = [
     year: "1734",
     maker: "Pedro Murillo Velarde (engr. Nicolás de la Cruz Bagay)",
     fact: "The 1734 Murillo Velarde chart was the first scientific map of the Philippines, its margins crowded with scenes of Manila; a copy was cited in a 2016 tribunal on the South China Sea."
+  },
+  {
+    id: "nypl-arabia",
+    title: "Arabia",
+    image: "https://images.nypl.org/index.php?id=1503440&t=w",
+    source: "https://digitalcollections.nypl.org/items/50e948f0-c5d4-012f-73bc-58d385a7bc34",
+    credit: "the New York Public Library",
+    focus: { x: 48, y: 50 },
+    target: { lat: 23, lng: 45 },
+    accept: ["saudi arabia", "yemen", "oman"],
+    answerDisplay: "the Arabian Peninsula (Saudi Arabia / Yemen / Oman)",
+    year: "1681",
+    maker: "Moses Pitt, The English Atlas",
+    fact: "From Moses Pitt's ambitious English Atlas of 1681 — a bid to rival the great Dutch atlases that instead bankrupted its maker and landed him in debtors' prison."
+  },
+  {
+    id: "nypl-chili",
+    title: "Chili",
+    image: "https://images.nypl.org/index.php?id=1505057&t=w",
+    source: "https://digitalcollections.nypl.org/items/a01a0ec0-c5d4-012f-9f98-58d385a7bc34",
+    credit: "the New York Public Library",
+    focus: { x: 50, y: 58 },
+    target: { lat: -35, lng: -71 },
+    accept: ["chile"],
+    answerDisplay: "Chile",
+    year: "1671",
+    maker: "John Ogilby, America",
+    fact: "From John Ogilby's America (1671), the first English atlas of the New World — Chile drawn as a thin ribbon pinned between the Andes and the Pacific."
+  },
+  {
+    id: "nypl-peru",
+    title: "Peru",
+    image: "https://images.nypl.org/index.php?id=1404016&t=w",
+    source: "https://digitalcollections.nypl.org/items/30245730-c603-012f-2094-58d385a7bc34",
+    credit: "the New York Public Library",
+    focus: { x: 50, y: 45 },
+    target: { lat: -9.2, lng: -75 },
+    accept: ["peru"],
+    answerDisplay: "Peru",
+    year: "1814",
+    maker: "Mathew Carey, Philadelphia",
+    fact: "An American-made map by the Philadelphia publisher Mathew Carey, from the years when Spain's South American colonies were breaking apart into independent republics."
+  },
+  {
+    id: "nypl-la-plata",
+    title: "Brazill and La Plata",
+    image: "https://images.nypl.org/index.php?id=1503454&t=w",
+    source: "https://digitalcollections.nypl.org/items/580cd060-c5d4-012f-bc46-58d385a7bc34",
+    credit: "the New York Public Library",
+    focus: { x: 46, y: 60 },
+    target: { lat: -34, lng: -59 },
+    accept: ["argentina", "uruguay", "paraguay", "brazil"],
+    answerDisplay: "the Río de la Plata (Argentina / Uruguay / Paraguay)",
+    year: "1681",
+    maker: "Moses Pitt, The English Atlas",
+    fact: "'La Plata' — the river of silver — was named for the metal Spain hoped flowed down it from the Andes; from that Latin 'argentum,' Argentina took its name."
   }
 ];

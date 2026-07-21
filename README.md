@@ -68,9 +68,10 @@ toward your streak, keeping the "one map a day" promise intact.
 
 ## Adding maps
 
-The maps repository ships with **47 public-domain maps** (over six weeks of
-daily play) from Wikimedia Commons and the Library of Congress, and is designed
-to grow — more maps means more days before the rotation repeats. See
+The maps repository ships with **51 public-domain maps** (about seven weeks of
+daily play) from Wikimedia Commons, the Library of Congress, and the New York
+Public Library, and is designed to grow — more maps means more days before the
+rotation repeats. See
 **[maps/README.md](maps/README.md)** and **[docs/map-sources.md](docs/map-sources.md)**.
 In short:
 
