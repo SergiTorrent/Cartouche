@@ -62,9 +62,12 @@ scripts/
 The puzzle for a given day is `PUZZLES[dayIndex % PUZZLES.length]`, where
 `dayIndex` counts days from the launch date (`EPOCH` in `cartouche.js`). Because
 selection is a pure function of the date, everyone sees the same map with no
-server involved. Progress, stats, and streaks live in `localStorage`. The
-**Archive** lets you replay past days for practice — only *today's* map counts
-toward your streak, keeping the "one map a day" promise intact.
+server involved. Progress, stats, and streaks live in `localStorage`.
+
+**Practice** (a button on the main screen) plays a random map from the pool for
+fun, and the **Archive** replays past days — both are non-scoring. Only
+*today's* daily map counts toward your streak, keeping the "one map a day"
+promise intact.
 
 ## Adding maps
 

@@ -113,10 +113,23 @@ h1{
 .daystrip .num{color:var(--brass); font-weight:600;}
 .daystrip .practice{color:var(--seal); font-weight:600; text-transform:uppercase; letter-spacing:.12em;}
 
-/* Hard-mode switch, on the main screen under the date */
+/* Main-screen controls row (hard-mode switch + practice) under the date */
+.controls{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:10px; margin-top:12px;
+}
+.controls .ctrl-sep{color:var(--parchment-shadow);}
+.text-btn{
+  font-family:'JetBrains Mono', monospace; font-size:12px;
+  letter-spacing:.06em; text-transform:uppercase;
+  background:transparent; border:none; cursor:pointer;
+  color:var(--brass); padding:2px 2px; border-bottom:1px dotted var(--brass);
+}
+.text-btn:hover{color:var(--brass-bright); border-bottom-color:var(--brass-bright);}
+.text-btn:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
 .hard-switch{
   display:inline-flex; align-items:center; gap:8px;
-  margin-top:12px; cursor:pointer; user-select:none;
+  cursor:pointer; user-select:none;
   font-family:'JetBrains Mono', monospace; font-size:12px;
   letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);
 }

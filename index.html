@@ -31,11 +31,16 @@
       <span id="dayDate">—</span>
       <span class="practice" id="dayMode" hidden>Practice</span>
     </div>
-    <label class="hard-switch" title="Hide the compass arrow">
-      <input type="checkbox" id="hardToggle">
-      <span class="track"><span class="knob"></span></span>
-      <span class="hard-label">Hard mode</span>
-    </label>
+    <div class="controls">
+      <label class="hard-switch" title="Hide the compass arrow">
+        <input type="checkbox" id="hardToggle">
+        <span class="track"><span class="knob"></span></span>
+        <span class="hard-label">Hard mode</span>
+      </label>
+      <span class="ctrl-sep">·</span>
+      <button class="text-btn" id="practiceBtn" title="Play a random map for fun — doesn't affect your streak">Practice a random map</button>
+      <button class="text-btn" id="todayBtn" title="Back to today's daily map" hidden>← Today's map</button>
+    </div>
   </header>
 
   <main>
@@ -80,6 +85,7 @@
           </svg>
           <span>Share result</span>
         </button>
+        <button class="btn ghost" id="againBtn" hidden>Another map →</button>
         <span class="countdown" id="countdown"></span>
       </div>
     </div>

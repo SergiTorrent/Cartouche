@@ -198,6 +198,7 @@
     reveal: $("reveal"), revealTitle: $("revealTitle"), revealMeta: $("revealMeta"),
     revealFact: $("revealFact"), revealSource: $("revealSource"),
     resultActions: $("resultActions"), shareBtn: $("shareBtn"), countdown: $("countdown"),
+    againBtn: $("againBtn"), practiceBtn: $("practiceBtn"), todayBtn: $("todayBtn"),
     dayNum: $("dayNum"), dayDate: $("dayDate"), dayMode: $("dayMode"),
     toast: $("toast")
   };
@@ -236,9 +237,15 @@
       : `Guess ${state.guesses.length + 1} of ${MAX_GUESSES}`;
   }
   function renderDayStrip() {
+    const practice = state.mode === "practice";
     el.dayNum.textContent = `Cartouche #${state.dayIndex + 1}`;
-    el.dayDate.textContent = longDate(state.date);
-    el.dayMode.hidden = state.mode !== "practice";
+    // The date only means something for the daily; practice maps are out of order.
+    el.dayDate.textContent = practice ? "" : longDate(state.date);
+    el.dayDate.hidden = practice;
+    el.dayMode.hidden = !practice;
+    // main-screen controls: offer "Today" only while in practice
+    if (el.todayBtn) el.todayBtn.hidden = !practice;
+    if (el.practiceBtn) el.practiceBtn.textContent = practice ? "Another random map" : "Practice a random map";
   }
   function renderLog() {
     el.log.innerHTML = "";
@@ -345,7 +352,16 @@
       recordStats();
       state.counted = true;
     }
-    startCountdown();
+    // Daily is time-gated (countdown to the next map); practice is unlimited
+    // (offer another map right away).
+    if (state.mode === "daily") {
+      el.againBtn.hidden = true;
+      startCountdown();
+    } else {
+      clearInterval(countdownTimer);
+      el.countdown.textContent = "";
+      el.againBtn.hidden = false;
+    }
   }
 
   /* ---------------------------- stats ---------------------------- */
@@ -549,8 +565,33 @@
   function loadDay(dayIdx) {
     const mode = dayIdx === todayIndex ? "daily" : "practice";
     state = newState(dayIdx, mode);
+    el.againBtn.hidden = true;
     render();
   }
+  // Practice: play a random map from the whole pool, non-scoring, unlimited.
+  // We pick a day index whose puzzle differs from the current one so "another"
+  // always changes the map.
+  function loadRandomPractice() {
+    const n = PUZZLES.length;
+    if (n === 0) return;
+    const curId = state && state.puzzle ? state.puzzle.id : null;
+    let idx = Math.floor(Math.random() * n);
+    for (let tries = 0; tries < 10 && puzzleForDay(idx).id === curId; tries++) {
+      idx = Math.floor(Math.random() * n);
+    }
+    // Always practice mode, even if idx happens to be today's puzzle — its
+    // progress is stored separately (by puzzle id) from the daily play.
+    state = newState(idx, "practice");
+    el.againBtn.hidden = true;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  if (el.practiceBtn) el.practiceBtn.addEventListener("click", loadRandomPractice);
+  if (el.againBtn) el.againBtn.addEventListener("click", loadRandomPractice);
+  if (el.todayBtn) el.todayBtn.addEventListener("click", () => {
+    loadDay(todayIndex);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   applyTheme(storedTheme());   // null => follow system via CSS media query
   syncThemeBtn();
