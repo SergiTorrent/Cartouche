@@ -9,9 +9,17 @@
    Fields
      id            stable slug, unique, never reused (used in storage keys)
      title         short evocative name shown on the reveal
+
+     -- image source: use ONE of the following two options --
      file          EXACT Wikimedia Commons file name (with extension). The
                    engine builds the image + source URLs from this — see
                    assets/js/cartouche.js -> imageURL()/sourceURL().
+     image+source  for maps from other repositories (e.g. the Library of
+                   Congress). `image` is a direct, already-sized image URL
+                   (a IIIF `.../full/1500,/0/default.jpg` works well); `source`
+                   is the human page for attribution; `credit` names the
+                   holding institution (e.g. "the Library of Congress").
+
      focus {x,y}   the point (in %) the tight crop centres on. Keep it on the
                    geography, away from the title cartouche, so the final
                    zoom-out is the reveal. Nudge after you see it render.
@@ -497,5 +505,117 @@ window.CARTOUCHE_PUZZLES = [
     year: "1612",
     maker: "Abraham Ortelius (after Johannes Sambucus)",
     fact: "Transylvania was then a self-governing principality, playing the Ottoman sultan against the Habsburg emperor to hold onto its independence."
+  },
+  {
+    id: "loc-new-holland",
+    title: "New Holland",
+    image: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd8:g8960:g8960:ct000507/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/00556400/",
+    credit: "the Library of Congress",
+    focus: { x: 48, y: 45 },
+    target: { lat: -25, lng: 134 },
+    accept: ["australia"],
+    answerDisplay: "Australia (New Holland)",
+    year: "c. 1780",
+    maker: "British sea chart",
+    fact: "Cook's charting of the east coast in 1770 finally closed the outline of 'New Holland'; the name Australia would not catch on for decades more."
+  },
+  {
+    id: "loc-brasilia",
+    title: "Brasilia",
+    image: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd5:g5400:g5400:ct000634/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/2001620475/",
+    credit: "the Library of Congress",
+    focus: { x: 52, y: 45 },
+    target: { lat: -9, lng: -52 },
+    accept: ["brazil"],
+    answerDisplay: "Brazil",
+    year: "1671",
+    maker: "17th-century Dutch cartography",
+    fact: "Dutch fleets held Brazil's sugar-rich northeast for a generation in the 1600s, and their cartographers mapped that coast in unusual detail before being driven out."
+  },
+  {
+    id: "loc-nouvelle-france",
+    title: "La Nouvelle France",
+    image: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd3:g3400:g3400:ar011200/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/74692111/",
+    credit: "the Library of Congress",
+    focus: { x: 50, y: 50 },
+    target: { lat: 49, lng: -85 },
+    accept: ["canada"],
+    answerDisplay: "Canada (New France)",
+    year: "1764",
+    maker: "French map, Paris",
+    fact: "'New France' had just been surrendered to Britain in 1763; this French map traces the lost empire along the St Lawrence and the Great Lakes."
+  },
+  {
+    id: "loc-west-indies",
+    title: "The West Indies",
+    image: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd4:g4900:g4900:ar172200/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/2010593321/",
+    credit: "the Library of Congress",
+    focus: { x: 45, y: 45 },
+    target: { lat: 19, lng: -76 },
+    accept: ["cuba", "jamaica", "haiti", "dominican republic"],
+    answerDisplay: "the West Indies (Cuba / Jamaica / Hispaniola)",
+    year: "1758",
+    maker: "General Magazine of Arts & Sciences, London",
+    fact: "The Caribbean's sugar islands were the most valuable real estate of the 18th-century Atlantic, traded between Britain, France and Spain by treaty and by war."
+  },
+  {
+    id: "loc-royaumes-de-siam",
+    title: "Royaumes de Siam",
+    image: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd8:g8025:g8025:ct002397/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/2008621653/",
+    credit: "the Library of Congress",
+    focus: { x: 50, y: 48 },
+    target: { lat: 15.9, lng: 101 },
+    accept: ["thailand", "myanmar", "vietnam", "laos", "cambodia"],
+    answerDisplay: "mainland Southeast Asia (Thailand / Myanmar / Vietnam…)",
+    year: "1764",
+    maker: "Jacques-Nicolas Bellin, Paris",
+    fact: "French interest in Siam surged after Louis XIV and the court of Ayutthaya exchanged grand embassies in the 1680s — Versailles's first real reach into Southeast Asia."
+  },
+  {
+    id: "loc-cape-of-good-hope",
+    title: "Cape of Good Hope",
+    image: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd8:g8500:g8500:ct000161/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/98687123/",
+    credit: "the Library of Congress",
+    focus: { x: 42, y: 52 },
+    target: { lat: -31, lng: 23 },
+    accept: ["south africa"],
+    answerDisplay: "South Africa (the Cape)",
+    year: "1842",
+    maker: "19th-century engraving",
+    fact: "The Cape was the great refreshment station on the sea road to India — a Dutch garden colony from 1652, and firmly in British hands by the time of this map."
+  },
+  {
+    id: "loc-guinea",
+    title: "Guinea Propria",
+    image: "https://tile.loc.gov/image-services/iiif/service:gmd:gmd8:g8735:g8735:ct000313/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/96687096/",
+    credit: "the Library of Congress",
+    focus: { x: 48, y: 45 },
+    target: { lat: 8, lng: 2 },
+    accept: ["nigeria", "ghana", "benin", "togo", "ivory coast"],
+    answerDisplay: "the Guinea Coast (Nigeria / Ghana / Benin…)",
+    year: "1743",
+    maker: "Homann Heirs, Nuremberg",
+    fact: "Europeans named this coast for what they took from it — the Gold Coast, the Ivory Coast, the Slave Coast — labels the Homann workshop of Nuremberg stamped onto the map."
+  },
+  {
+    id: "loc-philippines-1734",
+    title: "Carta de las Yslas Filipinas",
+    image: "https://tile.loc.gov/image-services/iiif/service:gdc:gdcwdl:wd:l_:10:08:9:wdl_10089:MR_000045_031_0001/full/1500,/0/default.jpg",
+    source: "https://www.loc.gov/item/2021668467/",
+    credit: "the Library of Congress",
+    focus: { x: 50, y: 50 },
+    target: { lat: 12.9, lng: 121.8 },
+    accept: ["philippines"],
+    answerDisplay: "the Philippines",
+    year: "1734",
+    maker: "Pedro Murillo Velarde (engr. Nicolás de la Cruz Bagay)",
+    fact: "The 1734 Murillo Velarde chart was the first scientific map of the Philippines, its margins crowded with scenes of Manila; a copy was cited in a 2016 tribunal on the South China Sea."
   }
 ];

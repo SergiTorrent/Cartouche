@@ -70,8 +70,18 @@ python scripts/add_map.py --pick 1 "Ortelius Poloniae"
 python scripts/verify_maps.py
 ```
 
+To pull from the **Library of Congress** instead (uses the `image`/`source`
+fields), use the sibling script — same flow:
+
+```bash
+python scripts/add_map_loc.py "kingdom of siam"
+python scripts/add_map_loc.py --pick 1 --dates 1500/1850 "kingdom of siam"
+```
+
 ## Current maps
 
 Run `python scripts/verify_maps.py` for the live list and status. As shipped,
-the beta includes 39 maps — over a month before the rotation repeats. Grow this
-list and the "days until repeat" grows with it.
+the beta includes 47 maps — 39 from Wikimedia Commons and 8 from the Library of
+Congress — over six weeks before the rotation repeats. Grow this list and the
+"days until repeat" grows with it. See [../docs/map-sources.md](../docs/map-sources.md)
+for the full list of usable public-domain repositories.
