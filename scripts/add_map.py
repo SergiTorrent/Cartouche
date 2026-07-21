@@ -18,7 +18,7 @@ the array in order, so a reorder would change which map a past day showed.
 import argparse, json, re, sys, urllib.parse, urllib.request
 
 API = "https://commons.wikimedia.org/w/api.php"
-UA = {"User-Agent": "CartoucheGame/0.1 (map scaffolding; https://github.com/)"}
+UA = {"User-Agent": "CartoucheGame/0.1 (map scaffolding; https://github.com/SergiTorrent/Cartouche)"}
 
 
 def strip(html):

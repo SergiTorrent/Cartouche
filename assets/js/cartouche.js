@@ -24,7 +24,7 @@
   const K_THEME    = "cartouche:theme";      // "dark" | "light" (absent = follow system)
   const SITE_URL   = location.origin && location.origin !== "null"
     ? location.origin + location.pathname
-    : "https://github.com/  (Cartouche)";
+    : "https://sergitorrent.github.io/Cartouche/";
 
   /* ---------------------------- date / day helpers ---------------------------- */
   function dayIndexOf(date) {

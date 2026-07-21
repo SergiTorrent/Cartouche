@@ -20,7 +20,7 @@ Notes
 """
 import argparse, json, re, sys, urllib.parse, urllib.request
 
-UA = {"User-Agent": "CartoucheGame/0.1 (map scaffolding; https://github.com/)"}
+UA = {"User-Agent": "CartoucheGame/0.1 (map scaffolding; https://github.com/SergiTorrent/Cartouche)"}
 
 
 def search(query, dates, limit):
