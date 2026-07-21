@@ -28,7 +28,7 @@ The puzzle schema supports both shapes: a Wikimedia `file`, **or** a direct
 | **Wikimedia Commons** | PD per-file (stated on each file) | `Special:FilePath?width=` | none | **In use** (primary) |
 | **Library of Congress** — Geography & Map | "Free to use and reuse" for G&M digital collections | IIIF (`tile.loc.gov`) | none | **In use** (2nd source) |
 | **Gallica (BnF)** | Large PD holdings ("domaine public"); check per item | IIIF (`gallica.bnf.fr/iiif/ark:`) | none | Verified in browser; usable |
-| **NYPL Digital Collections** | PD items dedicated **CC0** | IIIF | **API token** required | Usable; needs a free token |
+| **NYPL Digital Collections** | PD items dedicated **CC0** | Repo API + image derivatives | **API token** required | **Pipeline ready** — set token & run |
 | **David Rumsey** | Free reuse **with attribution** — *not* CC0; post-1929 may be under copyright | IIIF (`davidrumsey.com`) | none | Use pre-1929 only, with care |
 
 ### Library of Congress (now integrated)
@@ -63,13 +63,34 @@ IIIF-enabled and free for public-domain works.
   environment, so add Gallica maps by hand for now (put the IIIF URL in `image`,
   the `https://gallica.bnf.fr/ark:/12148/{ark}` page in `source`).
 
-### NYPL Digital Collections
+### NYPL Digital Collections (pipeline ready — needs a token)
 
 Clean **CC0** dedication on public-domain items and a good API with a
-`Public Domain` filter — but every request needs a free API token
-(`Authorization: Token token=…`, register at `api.repo.nypl.org`). Left for a
-follow-up; images are IIIF and drop straight into the `image` field once you
-have a token.
+`publicDomainOnly=true` filter. Every request needs a free API token, so this is
+the one source that can't be fully anonymous:
+
+1. **Register** at <http://api.repo.nypl.org/> — the token arrives by email.
+2. **Set it in your environment** (never commit it):
+   - git-bash: `export NYPL_API_TOKEN="…"`
+   - PowerShell: `$env:NYPL_API_TOKEN = "…"`
+3. **Run the helper** — same flow as the others:
+   ```bash
+   python scripts/add_map_nypl.py "map of ceylon"
+   python scripts/add_map_nypl.py --pick 1 "map of ceylon"
+   ```
+   It requests only public-domain items, picks the largest image derivative, and
+   prints a paste-ready `image`/`source`/`credit` entry (source =
+   `digitalcollections.nypl.org/items/{uuid}`, credit = "the New York Public
+   Library").
+
+**API contract used** (v2): search `GET /items/search?q=…&publicDomainOnly=true`
+with header `Authorization: Token token="…"`; then `GET /items/{uuid}` →
+`nyplAPI.response.capture[].imageLinks.imageLink[]` for the image URLs.
+
+> TLS note: `api.repo.nypl.org` validated fine from Python here (a bad token
+> correctly returned HTTP 401), even though `curl`/schannel did not. If your
+> environment rejects the certificate, point `SSL_CERT_FILE` at the right CA
+> bundle, or pass `--insecure` on a network you trust.
 
 ### David Rumsey Historical Map Collection
 
@@ -85,7 +106,7 @@ find the same map on Wikimedia or LoC instead.
 2. Use the **Library of Congress** to fill gaps and add variety — done here for
    regions Ortelius/Blaeu never centred on (the Americas, Australia, Arabia, …).
 3. Add **Gallica** maps by hand when a specific French/colonial map is wanted.
-4. Consider wiring up **NYPL** (token) later for its clean CC0 pipeline.
+4. **NYPL** is wired up (`scripts/add_map_nypl.py`) — just set `NYPL_API_TOKEN`.
 5. Treat **David Rumsey** as a last resort, pre-1929 and attributed.
 
 ## Sources consulted

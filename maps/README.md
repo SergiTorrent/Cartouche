@@ -78,6 +78,15 @@ python scripts/add_map_loc.py "kingdom of siam"
 python scripts/add_map_loc.py --pick 1 --dates 1500/1850 "kingdom of siam"
 ```
 
+Or from the **New York Public Library** (CC0; needs a free token in
+`NYPL_API_TOKEN` — see [../docs/map-sources.md](../docs/map-sources.md)):
+
+```bash
+export NYPL_API_TOKEN="your-token"
+python scripts/add_map_nypl.py "map of ceylon"
+python scripts/add_map_nypl.py --pick 1 "map of ceylon"
+```
+
 ## Current maps
 
 Run `python scripts/verify_maps.py` for the live list and status. As shipped,
