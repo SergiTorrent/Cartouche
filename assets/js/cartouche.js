@@ -245,6 +245,12 @@
       el.msg.textContent = `I don't recognize "${raw.trim()}" — try a country name.`;
       return;
     }
+    if (state.guesses.some(g => g.name === country.name)) {
+      el.msg.textContent = `You already guessed ${country.name}. Try somewhere else.`;
+      el.input.value = "";
+      hideSuggestions();
+      return;
+    }
     el.msg.textContent = "";
     const p = state.puzzle;
     const correct = isCorrect(p, country);

@@ -67,7 +67,13 @@
       <p id="revealFact"></p>
       <p><a id="revealSource" href="#" target="_blank" rel="noopener">View the full map &amp; source →</a></p>
       <div class="result-actions" id="resultActions">
-        <button class="btn" id="shareBtn">Share result</button>
+        <button class="btn" id="shareBtn">
+          <svg class="share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/>
+          </svg>
+          <span>Share result</span>
+        </button>
         <span class="countdown" id="countdown"></span>
       </div>
     </div>
@@ -84,16 +90,17 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
     <button class="close-x" data-close="howtoModal" aria-label="Close">✕</button>
     <h2 id="howtoTitle">How to play</h2>
-    <p>Each day shows one <b>real antique map</b>, cropped in tight. Name the country or region it depicts.</p>
-    <p>You get <b>six guesses</b>. Every wrong guess <b>zooms the map back out</b>, revealing more — including, eventually, the decorative title <i>cartouche</i> that often names the place.</p>
-    <h3>Reading the hints</h3>
-    <div class="legend">
-      <div><span class="sw" style="background:var(--seal)"></span> Far from the target (&gt; 7,000 km)</div>
-      <div><span class="sw" style="background:var(--brass)"></span> Getting warmer</div>
-      <div><span class="sw" style="background:var(--verdigris)"></span> Close (&lt; 2,000 km) — or correct</div>
-    </div>
-    <p>After each guess you'll see the <b>distance</b> to the answer, a <b>compass arrow</b> pointing toward it, and a <b>▰▰▱▱▱ proximity</b> bar. One map a day, the same for everyone.</p>
-    <p style="font-style:italic; color:var(--ink-soft)">Old maps span borders that no longer exist, so more than one modern country may be accepted.</p>
+    <p>Each day shows one <b>real antique map</b>, cropped in tight. Name the modern country or region it depicts.</p>
+    <p>You get <b>six guesses</b>. Every wrong guess <b>zooms the map back out</b>, revealing more — and eventually the decorative title <i>cartouche</i> that often names the place outright.</p>
+    <h3>Reading each guess</h3>
+    <p>A wrong guess isn't just wrong — it tells you how near you were. Each row shows a <b>proximity bar</b>, the <b>distance</b> from your guess to the answer, and a <b>compass arrow</b> pointing the way there:</p>
+    <ul class="log howto-log">
+      <li class="far"><span class="name">Brazil</span><span class="prox">▰▱▱▱▱</span><span class="dist">9,210 km</span><span class="dir">↗</span></li>
+      <li><span class="name">Italy</span><span class="prox">▰▰▰▱▱</span><span class="dist">3,400 km</span><span class="dir">↘</span></li>
+      <li class="correct"><span class="name">Greece — that's it 🎯</span></li>
+    </ul>
+    <p>The fuller the <b>▰▰▰▱▱</b> bar, the closer you are. Rows tint <span style="color:var(--verdigris);font-weight:600">green</span> as you get warm and <span style="color:var(--seal);font-weight:600">red</span> when you're far off.</p>
+    <p style="font-style:italic; color:var(--ink-soft)">Old maps span borders that no longer exist, so a single map may accept more than one modern country. One map a day, the same for everyone.</p>
   </div>
 </div>
 
