@@ -18,11 +18,19 @@ WIDTH = 1600
 UA = {"User-Agent": "CartoucheGame/0.1 (map verification; https://github.com/)"}
 
 
-def map_files():
+def map_targets():
+    """Return a list of (label, url) to check — one per puzzle, whether it's a
+    Wikimedia `file` or a direct `image` URL from another repository."""
     with open(PUZZLES_JS, encoding="utf-8") as f:
         src = f.read()
-    # matches  file: "Some Name.jpg"
-    return re.findall(r'file:\s*"((?:[^"\\]|\\.)*)"', src)
+    targets = []
+    for m in re.finditer(r'file:\s*"((?:[^"\\]|\\.)*)"', src):
+        name = m.group(1)
+        targets.append((name, filepath_url(name)))
+    for m in re.finditer(r'image:\s*"((?:[^"\\]|\\.)*)"', src):
+        url = m.group(1).replace("\\/", "/")
+        targets.append((url.split("//")[-1][:55], url))
+    return targets
 
 
 def filepath_url(name, width=WIDTH):
@@ -30,8 +38,7 @@ def filepath_url(name, width=WIDTH):
     return f"https://commons.wikimedia.org/wiki/Special:FilePath/{enc}?width={width}"
 
 
-def check(name):
-    url = filepath_url(name)
+def check(url):
     req = urllib.request.Request(url, method="HEAD", headers=UA)
     r = urllib.request.urlopen(req, timeout=30)
     ct = r.headers.get("Content-Type", "")
@@ -42,17 +49,17 @@ def check(name):
 
 
 def main():
-    files = map_files()
-    print(f"Verifying {len(files)} maps from puzzles.js\n")
+    targets = map_targets()
+    print(f"Verifying {len(targets)} maps from puzzles.js\n")
     failures = []
-    for i, name in enumerate(files, 1):
+    for i, (label, url) in enumerate(targets, 1):
         try:
-            info = check(name)
-            print(f"[{i:>2}/{len(files)}] OK    {name[:55]:<55} {info}")
+            info = check(url)
+            print(f"[{i:>2}/{len(targets)}] OK    {label[:55]:<55} {info}")
         except Exception as e:
-            print(f"[{i:>2}/{len(files)}] FAIL  {name[:55]:<55} -> {e}")
-            failures.append(name)
-        time.sleep(2)  # be polite to Wikimedia
+            print(f"[{i:>2}/{len(targets)}] FAIL  {label[:55]:<55} -> {e}")
+            failures.append(label)
+        time.sleep(2)  # be polite to the servers
     print()
     if failures:
         print(f"{len(failures)} map(s) failed:")

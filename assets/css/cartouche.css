@@ -211,6 +211,8 @@ h1{
 .btn.ghost{background:transparent; color:var(--ink); }
 .btn.ghost:hover{border-color:var(--brass); background:rgba(163,118,59,.08);}
 .btn:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+#shareBtn{display:inline-flex; align-items:center; gap:9px;}
+.share-icon{width:17px; height:17px; flex:none;}
 .countdown{
   font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink-soft);
   margin-left:auto;
@@ -259,10 +261,9 @@ h1{
 .dist-row .bar.zero{background:var(--parchment-shadow);}
 .dist-row .bar.hit{background:var(--verdigris);}
 
-/* how-to legend */
-.legend{display:flex; flex-direction:column; gap:6px; margin:8px 0;}
-.legend div{display:flex; align-items:center; gap:8px; font-size:15px;}
-.legend .sw{width:20px; height:14px; border-radius:2px; flex:none;}
+/* how-to example guess rows */
+.howto-log{margin:10px 0 4px;}
+.howto-log li{animation:none;}
 
 /* archive list */
 .archive-list{display:flex; flex-direction:column; gap:6px; max-height:50vh; overflow-y:auto;}

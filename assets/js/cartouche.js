@@ -46,13 +46,21 @@
     return PUZZLES[((idx % n) + n) % n];
   }
 
-  /* ---------------------------- Wikimedia URLs ---------------------------- */
+  /* ---------------------------- image / source URLs ----------------------------
+     A puzzle is EITHER a Wikimedia Commons file (`file`) or a direct-URL map
+     from another repository (`image` + `source`, e.g. the Library of Congress
+     IIIF service). `credit` names the holding institution for attribution. */
   function encFile(file) { return encodeURIComponent(file.replace(/ /g, "_")); }
-  function imageURL(file, width) {
-    return `https://commons.wikimedia.org/wiki/Special:FilePath/${encFile(file)}?width=${width || 1600}`;
+  function imageURL(p, width) {
+    if (p.image) return p.image;                 // pre-built URL (already sized)
+    return `https://commons.wikimedia.org/wiki/Special:FilePath/${encFile(p.file)}?width=${width || 1600}`;
   }
-  function sourceURL(file) {
-    return `https://commons.wikimedia.org/wiki/File:${encFile(file)}`;
+  function sourceURL(p) {
+    if (p.source) return p.source;
+    return `https://commons.wikimedia.org/wiki/File:${encFile(p.file)}`;
+  }
+  function creditOf(p) {
+    return p.credit || (p.image ? "its source" : "Wikimedia Commons");
   }
 
   /* ---------------------------- geo helpers ---------------------------- */
@@ -160,7 +168,7 @@
   let cropToken = 0;
   function renderCrop() {
     const p = state.puzzle;
-    const url = imageURL(p.file);
+    const url = imageURL(p);
     const token = ++cropToken;
     el.viewport.classList.add("loading");
     const pre = new Image();
@@ -245,6 +253,12 @@
       el.msg.textContent = `I don't recognize "${raw.trim()}" — try a country name.`;
       return;
     }
+    if (state.guesses.some(g => g.name === country.name)) {
+      el.msg.textContent = `You already guessed ${country.name}. Try somewhere else.`;
+      el.input.value = "";
+      hideSuggestions();
+      return;
+    }
     el.msg.textContent = "";
     const p = state.puzzle;
     const correct = isCorrect(p, country);
@@ -279,7 +293,8 @@
     el.revealTitle.textContent = (state.won ? "Solved — " : "Revealed — ") + p.title;
     el.revealMeta.textContent = `${p.maker} · ${p.year}`;
     el.revealFact.textContent = p.fact;
-    el.revealSource.href = sourceURL(p.file);
+    el.revealSource.href = sourceURL(p);
+    el.revealSource.textContent = `View the full map on ${creditOf(p)} →`;
     el.reveal.hidden = false;
 
     el.msg.textContent = state.won

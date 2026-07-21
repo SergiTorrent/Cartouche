@@ -70,8 +70,28 @@ python scripts/add_map.py --pick 1 "Ortelius Poloniae"
 python scripts/verify_maps.py
 ```
 
+To pull from the **Library of Congress** instead (uses the `image`/`source`
+fields), use the sibling script — same flow:
+
+```bash
+python scripts/add_map_loc.py "kingdom of siam"
+python scripts/add_map_loc.py --pick 1 --dates 1500/1850 "kingdom of siam"
+```
+
+Or from the **New York Public Library** (CC0; needs a free token in
+`NYPL_API_TOKEN` — see [../docs/map-sources.md](../docs/map-sources.md)):
+
+```bash
+export NYPL_API_TOKEN="your-token"
+python scripts/add_map_nypl.py "map of ceylon"
+python scripts/add_map_nypl.py --pick 1 "map of ceylon"
+```
+
 ## Current maps
 
 Run `python scripts/verify_maps.py` for the live list and status. As shipped,
-the beta includes 39 maps — over a month before the rotation repeats. Grow this
-list and the "days until repeat" grows with it.
+the beta includes 51 maps — 39 from Wikimedia Commons, 8 from the Library of
+Congress, and 4 from the New York Public Library — about seven weeks before the
+rotation repeats. Grow this list and the "days until repeat" grows with it. See
+[../docs/map-sources.md](../docs/map-sources.md) for the full list of usable
+public-domain repositories.
