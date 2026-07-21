@@ -10,12 +10,19 @@ friendly to Wikimedia's servers.
 
 Exit code is non-zero if any map fails, so this is CI-friendly.
 """
-import os, re, sys, time, urllib.parse, urllib.request
+import os, re, sys, time, urllib.parse, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUZZLES_JS = os.path.join(ROOT, "assets", "js", "puzzles.js")
 WIDTH = 1600
-UA = {"User-Agent": "CartoucheGame/0.1 (map verification; https://github.com/)"}
+# Per-host User-Agent: Wikimedia's policy prefers a descriptive UA and
+# rate-limits generic browser UAs harder; Gallica (BnF) does the opposite and
+# rejects non-browser clients. So pick the UA per host.
+UA_DESCRIPTIVE = "CartoucheMapCheck/1.0 (public-domain map health check; https://github.com/SergiTorrent/Cartouche)"
+UA_BROWSER = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/120 Safari/537.36")
+def ua_for(url):
+    return {"User-Agent": UA_BROWSER if "gallica.bnf.fr" in url else UA_DESCRIPTIVE}
 
 
 def map_targets():
@@ -39,13 +46,21 @@ def filepath_url(name, width=WIDTH):
 
 
 def check(url):
-    req = urllib.request.Request(url, method="HEAD", headers=UA)
-    r = urllib.request.urlopen(req, timeout=30)
-    ct = r.headers.get("Content-Type", "")
-    if r.status != 200 or not ct.startswith("image/"):
-        raise RuntimeError(f"status {r.status}, content-type {ct}")
-    cl = r.headers.get("Content-Length", "")
-    return f"{ct}, {int(cl)//1024}KB" if cl.isdigit() else ct
+    # Retry on 429 (rate limiting) with backoff before giving up.
+    for attempt in range(3):
+        req = urllib.request.Request(url, method="HEAD", headers=ua_for(url))
+        try:
+            r = urllib.request.urlopen(req, timeout=30)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 2:
+                time.sleep(15 * (attempt + 1))
+                continue
+            raise
+        ct = r.headers.get("Content-Type", "")
+        if r.status != 200 or not ct.startswith("image/"):
+            raise RuntimeError(f"status {r.status}, content-type {ct}")
+        cl = r.headers.get("Content-Length", "")
+        return f"{ct}, {int(cl)//1024}KB" if cl.isdigit() else ct
 
 
 def main():

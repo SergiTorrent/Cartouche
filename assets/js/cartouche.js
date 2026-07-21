@@ -20,6 +20,8 @@
   const K_PLAY     = "cartouche:play:";      // + dateKey  -> daily play state
   const K_PRACTICE = "cartouche:practice:";  // + puzzleId -> archive/practice state
   const K_STATS    = "cartouche:stats";
+  const K_HARD     = "cartouche:hard";       // "1" = hard mode (no compass arrow)
+  const K_THEME    = "cartouche:theme";      // "dark" | "light" (absent = follow system)
   const SITE_URL   = location.origin && location.origin !== "null"
     ? location.origin + location.pathname
     : "https://github.com/  (Cartouche)";
@@ -79,8 +81,16 @@
   const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
   const ARROWS_EMOJI = ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"];
   const arrowIdx = deg => Math.round(deg / 45) % 8;
-  function proximityUnits(dist) { // 0..5 green squares
-    return Math.max(0, Math.min(5, Math.round((1 - dist / MAX_KM) * 5)));
+  // 0..5 proximity units, with a sharp falloff so only genuinely near guesses
+  // fill the bar. A linear globe-wide scale made far guesses (France→Mexico,
+  // ~9,000 km) look close; these thresholds are tuned to how countries sit.
+  function proximityUnits(dist) {
+    if (dist < 400) return 5;    // essentially on top of it
+    if (dist < 1200) return 4;   // neighbour
+    if (dist < 2500) return 3;   // same region
+    if (dist < 5000) return 2;   // same continent-ish
+    if (dist < 8500) return 1;   // warm
+    return 0;                    // far
   }
 
   function findCountry(query) {
@@ -104,6 +114,31 @@
   function defaultStats() {
     return { played: 0, wins: 0, curStreak: 0, maxStreak: 0, lastDay: null, dist: { 1:0,2:0,3:0,4:0,5:0,6:0, X:0 } };
   }
+  const hardSetting = () => { try { return localStorage.getItem(K_HARD) === "1"; } catch { return false; } };
+  const setHardSetting = on => { try { localStorage.setItem(K_HARD, on ? "1" : "0"); } catch {} };
+
+  /* ---------------------------- theme ---------------------------- */
+  function applyTheme(mode) {
+    // mode: "dark" | "light" | null (follow system)
+    if (mode) document.documentElement.setAttribute("data-theme", mode);
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  function storedTheme() { try { return localStorage.getItem(K_THEME); } catch { return null; } }
+  function currentDark() {
+    const t = storedTheme();
+    if (t) return t === "dark";
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function toggleTheme() {
+    const nextDark = !currentDark();
+    try { localStorage.setItem(K_THEME, nextDark ? "dark" : "light"); } catch {}
+    applyTheme(nextDark ? "dark" : "light");
+    syncThemeBtn();
+  }
+  function syncThemeBtn() {
+    const b = document.getElementById("themeBtn");
+    if (b) { const d = currentDark(); b.textContent = d ? "☀" : "☾"; b.title = d ? "Light mode" : "Dark mode"; }
+  }
 
   /* ---------------------------- state ---------------------------- */
   const todayIndex = dayIndexOf(new Date());
@@ -126,7 +161,8 @@
       guesses: [],
       done: false,
       won: false,
-      counted: false
+      counted: false,
+      hard: hardSetting()        // frozen at first guess; may change before then
     };
     const saved = read(playKeyFor(st), null);
     if (saved && saved.puzzleId === puzzle.id) {
@@ -135,6 +171,7 @@
       st.done = !!saved.done;
       st.won = !!saved.won;
       st.counted = !!saved.counted;
+      if (typeof saved.hard === "boolean") st.hard = saved.hard;
     }
     return st;
   }
@@ -146,7 +183,8 @@
       guesses: state.guesses,
       done: state.done,
       won: state.won,
-      counted: state.counted
+      counted: state.counted,
+      hard: state.hard
     });
   }
 
@@ -160,6 +198,7 @@
     reveal: $("reveal"), revealTitle: $("revealTitle"), revealMeta: $("revealMeta"),
     revealFact: $("revealFact"), revealSource: $("revealSource"),
     resultActions: $("resultActions"), shareBtn: $("shareBtn"), countdown: $("countdown"),
+    againBtn: $("againBtn"), practiceBtn: $("practiceBtn"), todayBtn: $("todayBtn"),
     dayNum: $("dayNum"), dayDate: $("dayDate"), dayMode: $("dayMode"),
     toast: $("toast")
   };
@@ -198,9 +237,15 @@
       : `Guess ${state.guesses.length + 1} of ${MAX_GUESSES}`;
   }
   function renderDayStrip() {
+    const practice = state.mode === "practice";
     el.dayNum.textContent = `Cartouche #${state.dayIndex + 1}`;
-    el.dayDate.textContent = longDate(state.date);
-    el.dayMode.hidden = state.mode !== "practice";
+    // The date only means something for the daily; practice maps are out of order.
+    el.dayDate.textContent = practice ? "" : longDate(state.date);
+    el.dayDate.hidden = practice;
+    el.dayMode.hidden = !practice;
+    // main-screen controls: offer "Today" only while in practice
+    if (el.todayBtn) el.todayBtn.hidden = !practice;
+    if (el.practiceBtn) el.practiceBtn.textContent = practice ? "Another random map" : "Practice a random map";
   }
   function renderLog() {
     el.log.innerHTML = "";
@@ -216,11 +261,12 @@
     } else {
       const units = proximityUnits(g.dist);
       const prox = "▰".repeat(units) + "▱".repeat(5 - units);
+      const dir = state.hard ? "" : `<span class="dir">${ARROWS[arrowIdx(g.dir)]}</span>`;
       li.innerHTML = `
         <span class="name">${g.name}</span>
         <span class="prox">${prox}</span>
         <span class="dist">${Math.round(g.dist).toLocaleString()} km</span>
-        <span class="dir">${ARROWS[arrowIdx(g.dir)]}</span>`;
+        ${dir}`;
     }
     el.log.prepend(li);
   }
@@ -260,6 +306,7 @@
       return;
     }
     el.msg.textContent = "";
+    if (state.guesses.length === 0) state.hard = hardSetting(); // freeze mode now
     const p = state.puzzle;
     const correct = isCorrect(p, country);
     const dist = haversineKm(country.lat, country.lng, p.target.lat, p.target.lng);
@@ -305,7 +352,16 @@
       recordStats();
       state.counted = true;
     }
-    startCountdown();
+    // Daily is time-gated (countdown to the next map); practice is unlimited
+    // (offer another map right away).
+    if (state.mode === "daily") {
+      el.againBtn.hidden = true;
+      startCountdown();
+    } else {
+      clearInterval(countdownTimer);
+      el.countdown.textContent = "";
+      el.againBtn.hidden = false;
+    }
   }
 
   /* ---------------------------- stats ---------------------------- */
@@ -345,12 +401,15 @@
 
   /* ---------------------------- share ---------------------------- */
   function buildShare() {
-    const p = state.puzzle;
-    const head = `Cartouche #${state.dayIndex + 1}  ${state.won ? state.guesses.length : "X"}/${MAX_GUESSES}`;
+    const score = state.won ? state.guesses.length : "X";
+    const flags = [state.mode === "practice" ? "Practice" : null, state.hard ? "🔒 Hard" : null]
+      .filter(Boolean).join(" · ");
+    const head = `Cartouche #${state.dayIndex + 1}  ${score}/${MAX_GUESSES}` + (flags ? `  ${flags}` : "");
     const rows = state.guesses.map(g => {
       if (g.correct) return "🟩🟩🟩🟩🟩🎯";
       const u = proximityUnits(g.dist);
-      return "🟩".repeat(u) + "⬜".repeat(5 - u) + ARROWS_EMOJI[arrowIdx(g.dir)];
+      const bar = "🟩".repeat(u) + "⬜".repeat(5 - u);
+      return state.hard ? bar : bar + ARROWS_EMOJI[arrowIdx(g.dir)]; // no arrow in hard mode
     });
     return `${head}\n${rows.join("\n")}\n${SITE_URL}`;
   }
@@ -419,6 +478,31 @@
   el.btn.addEventListener("click", submitGuess);
   el.shareBtn.addEventListener("click", share);
 
+  /* ---------------------------- settings ---------------------------- */
+  const themeBtn = $("themeBtn");
+  if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
+  // follow system changes only while the user hasn't picked a theme
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (!storedTheme()) { applyTheme(null); syncThemeBtn(); }
+    });
+  }
+  const hardToggle = $("hardToggle");
+  if (hardToggle) {
+    hardToggle.checked = hardSetting();
+    hardToggle.addEventListener("change", () => {
+      setHardSetting(hardToggle.checked);
+      // apply immediately if this puzzle hasn't been started yet; otherwise the
+      // mode is locked for it, so tell the player the change lands next time.
+      if (state && state.guesses.length === 0 && !state.done) {
+        state.hard = hardToggle.checked;
+        renderLog();
+      } else if (state && state.hard !== hardToggle.checked) {
+        toast(hardToggle.checked ? "Hard mode on — applies to your next map" : "Hard mode off — applies to your next map");
+      }
+    });
+  }
+
   /* ---------------------------- modals ---------------------------- */
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
@@ -481,8 +565,35 @@
   function loadDay(dayIdx) {
     const mode = dayIdx === todayIndex ? "daily" : "practice";
     state = newState(dayIdx, mode);
+    el.againBtn.hidden = true;
     render();
   }
+  // Practice: play a random map from the whole pool, non-scoring, unlimited.
+  // We pick a day index whose puzzle differs from the current one so "another"
+  // always changes the map.
+  function loadRandomPractice() {
+    const n = PUZZLES.length;
+    if (n === 0) return;
+    const curId = state && state.puzzle ? state.puzzle.id : null;
+    let idx = Math.floor(Math.random() * n);
+    for (let tries = 0; tries < 10 && puzzleForDay(idx).id === curId; tries++) {
+      idx = Math.floor(Math.random() * n);
+    }
+    // Always practice mode, even if idx happens to be today's puzzle — its
+    // progress is stored separately (by puzzle id) from the daily play.
+    state = newState(idx, "practice");
+    el.againBtn.hidden = true;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  if (el.practiceBtn) el.practiceBtn.addEventListener("click", loadRandomPractice);
+  if (el.againBtn) el.againBtn.addEventListener("click", loadRandomPractice);
+  if (el.todayBtn) el.todayBtn.addEventListener("click", () => {
+    loadDay(todayIndex);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
+  applyTheme(storedTheme());   // null => follow system via CSS media query
+  syncThemeBtn();
   loadDay(todayIndex);
 })();

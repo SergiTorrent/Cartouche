@@ -27,7 +27,7 @@ The puzzle schema supports both shapes: a Wikimedia `file`, **or** a direct
 |---|---|---|---|---|
 | **Wikimedia Commons** | PD per-file (stated on each file) | `Special:FilePath?width=` | none | **In use** (primary) |
 | **Library of Congress** — Geography & Map | "Free to use and reuse" for G&M digital collections | IIIF (`tile.loc.gov`) | none | **In use** (2nd source) |
-| **Gallica (BnF)** | Large PD holdings ("domaine public"); check per item | IIIF (`gallica.bnf.fr/iiif/ark:`) | none | Verified in browser; usable |
+| **Gallica (BnF)** | Large PD holdings ("domaine public"); check per item | IIIF (`gallica.bnf.fr/iiif/ark:`) | none (browser UA) | **In use** (3 maps) |
 | **NYPL Digital Collections** | PD items dedicated **CC0** | Repo API + image derivatives | **API token** required | **In use** (4 maps) — set token & run |
 | **David Rumsey** | Free reuse **with attribution** — *not* CC0; post-1929 may be under copyright | IIIF (`davidrumsey.com`) | none | Use pre-1929 only, with care |
 
@@ -58,10 +58,17 @@ Millions of digitised items, huge for European and colonial-era French maps,
 IIIF-enabled and free for public-domain works.
 
 - IIIF image: `https://gallica.bnf.fr/iiif/ark:/12148/{ark}/f1/full/1500,/0/default.jpg`
-- Search via the SRU API or the site, then take the `ark` id.
-- Loads fine in a browser; our command-line tooling hit a TLS quirk in this
-  environment, so add Gallica maps by hand for now (put the IIIF URL in `image`,
-  the `https://gallica.bnf.fr/ark:/12148/{ark}` page in `source`).
+- Search via the SRU API, then take the `ark` id.
+- **Gallica rejects non-browser clients** (default User-Agents get `403 Access
+  Interdit`), so the tooling sends a browser User-Agent.
+
+Helper: [`scripts/add_map_gallica.py`](../scripts/add_map_gallica.py) searches
+Gallica (SRU, restricted to `dc.type = carte`) and prints a paste-ready entry.
+
+```bash
+python scripts/add_map_gallica.py "carte de la Corée"
+python scripts/add_map_gallica.py --pick 1 "carte de l'Indochine"
+```
 
 ### NYPL Digital Collections (pipeline ready — needs a token)
 

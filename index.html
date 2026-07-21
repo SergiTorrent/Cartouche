@@ -16,6 +16,7 @@
   <div class="topbar">
     <span class="brand">CARTOUCHE</span>
     <div class="icon-btns">
+      <button class="icon-btn" id="themeBtn" title="Dark mode" aria-label="Toggle dark mode">☾</button>
       <button class="icon-btn" data-open="howtoModal" title="How to play" aria-label="How to play">?</button>
       <button class="icon-btn" data-open="archiveModal" title="Archive" aria-label="Archive">▤</button>
       <button class="icon-btn" data-open="statsModal" title="Statistics" aria-label="Statistics">▦</button>
@@ -29,6 +30,16 @@
       <span class="num" id="dayNum">Cartouche #1</span>
       <span id="dayDate">—</span>
       <span class="practice" id="dayMode" hidden>Practice</span>
+    </div>
+    <div class="controls">
+      <label class="hard-switch" title="Hide the compass arrow">
+        <input type="checkbox" id="hardToggle">
+        <span class="track"><span class="knob"></span></span>
+        <span class="hard-label">Hard mode</span>
+      </label>
+      <span class="ctrl-sep">·</span>
+      <button class="text-btn" id="practiceBtn" title="Play a random map for fun — doesn't affect your streak">Practice a random map</button>
+      <button class="text-btn" id="todayBtn" title="Back to today's daily map" hidden>← Today's map</button>
     </div>
   </header>
 
@@ -74,6 +85,7 @@
           </svg>
           <span>Share result</span>
         </button>
+        <button class="btn ghost" id="againBtn" hidden>Another map →</button>
         <span class="countdown" id="countdown"></span>
       </div>
     </div>
@@ -101,6 +113,8 @@
     </ul>
     <p>The fuller the <b>▰▰▰▱▱</b> bar, the closer you are. Rows tint <span style="color:var(--verdigris);font-weight:600">green</span> as you get warm and <span style="color:var(--seal);font-weight:600">red</span> when you're far off.</p>
     <p style="font-style:italic; color:var(--ink-soft)">Old maps span borders that no longer exist, so a single map may accept more than one modern country. One map a day, the same for everyone.</p>
+    <h3>Hard mode</h3>
+    <p>Flip the <b>Hard mode</b> switch under the date to hide the compass arrow — you get distance and proximity only. Your shared result shows you played on hard.</p>
   </div>
 </div>
 
