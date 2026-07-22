@@ -443,9 +443,21 @@
   el.input.addEventListener("input", () => {
     const q = el.input.value.trim().toLowerCase();
     if (!q) { hideSuggestions(); return; }
-    const matches = COUNTRIES.filter(c =>
-      c.name.toLowerCase().includes(q) || c.aliases.some(a => a.includes(q))
-    ).slice(0, 7);
+    // Rank so prefix matches come first: name starts-with (0), alias starts-with
+    // (1), name contains (2), alias contains (3). Alphabetical within each tier.
+    // So "el" surfaces "El Salvador" before "Belarus", "Iceland", etc.
+    const scored = [];
+    for (const c of COUNTRIES) {
+      const name = c.name.toLowerCase();
+      let rank = 99;
+      if (name.startsWith(q)) rank = 0;
+      else if (c.aliases.some(a => a.startsWith(q))) rank = 1;
+      else if (name.includes(q)) rank = 2;
+      else if (c.aliases.some(a => a.includes(q))) rank = 3;
+      if (rank < 99) scored.push({ c, rank });
+    }
+    scored.sort((a, b) => a.rank - b.rank || a.c.name.localeCompare(b.c.name));
+    const matches = scored.slice(0, 7).map(s => s.c);
     if (!matches.length) { hideSuggestions(); return; }
     el.suggest.innerHTML = "";
     matches.forEach(c => {
