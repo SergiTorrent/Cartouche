@@ -264,7 +264,17 @@ h1{
 .log li.correct{border-left-color:var(--verdigris); background:rgba(63,98,89,.12);}
 @keyframes settle{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:none;} }
 .log .name{flex:1; font-weight:600;}
-.log .prox{font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink-soft); white-space:nowrap;}
+/* proximity bar: full green cells + one amber cell filled to the fraction */
+.bar{display:inline-flex; gap:2px; flex:none; vertical-align:middle;}
+.bar .cell{
+  width:13px; height:13px; border-radius:2px;
+  border:1px solid var(--parchment-shadow); background:transparent;
+}
+.bar .cell.full{background:var(--verdigris); border-color:var(--verdigris);}
+.bar .cell.part{
+  border-color:var(--brass);
+  background:linear-gradient(90deg, var(--brass) var(--fill,50%), transparent var(--fill,50%));
+}
 .log .dist{font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink-soft); white-space:nowrap;}
 .log .dir{font-family:'JetBrains Mono', monospace; font-size:15px; width:2.2em; text-align:center;}
 

@@ -107,11 +107,11 @@
     <h3>Reading each guess</h3>
     <p>A wrong guess isn't just wrong — it tells you how near you were. Each row shows a <b>proximity bar</b>, the <b>distance</b> from your guess to the answer, and a <b>compass arrow</b> pointing the way there:</p>
     <ul class="log howto-log">
-      <li class="far"><span class="name">Brazil</span><span class="prox">▰▱▱▱▱</span><span class="dist">9,210 km</span><span class="dir">↗</span></li>
-      <li><span class="name">Italy</span><span class="prox">▰▰▰▱▱</span><span class="dist">3,400 km</span><span class="dir">↘</span></li>
+      <li class="far"><span class="name">Brazil</span><span class="bar"><span class="cell part" style="--fill:30%"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span></span><span class="dist">9,210 km</span><span class="dir">↗</span></li>
+      <li><span class="name">Italy</span><span class="bar"><span class="cell full"></span><span class="cell full"></span><span class="cell part" style="--fill:50%"></span><span class="cell"></span><span class="cell"></span></span><span class="dist">3,400 km</span><span class="dir">↘</span></li>
       <li class="correct"><span class="name">Greece — that's it 🎯</span></li>
     </ul>
-    <p>The fuller the <b>▰▰▰▱▱</b> bar, the closer you are. Rows tint <span style="color:var(--verdigris);font-weight:600">green</span> as you get warm and <span style="color:var(--seal);font-weight:600">red</span> when you're far off.</p>
+    <p>The more <span style="color:var(--verdigris);font-weight:600">green</span> boxes, the closer you are — and the last box fills <span style="color:var(--brass);font-weight:600">partway</span> for the in-between distance. Rows also tint green when you're warm and <span style="color:var(--seal);font-weight:600">red</span> when you're far off.</p>
     <p style="font-style:italic; color:var(--ink-soft)">Old maps span borders that no longer exist, so a single map may accept more than one modern country. One map a day, the same for everyone.</p>
     <h3>Hard mode</h3>
     <p>Flip the <b>Hard mode</b> switch under the date to hide the compass arrow — you get distance and proximity only. Your shared result shows you played on hard.</p>
