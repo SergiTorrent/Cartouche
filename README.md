@@ -73,7 +73,7 @@ promise intact.
 
 ## Adding maps
 
-The maps repository ships with **54 public-domain maps** (about eight weeks of
+The maps repository ships with **59 public-domain maps** (about two months of
 daily play) from Wikimedia Commons, the Library of Congress, the New York
 Public Library, and Gallica (BnF), and is designed to grow — more maps means
 more days before the rotation repeats. See

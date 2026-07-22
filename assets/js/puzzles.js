@@ -715,5 +715,65 @@ window.CARTOUCHE_PUZZLES = [
     year: "1813",
     maker: "Eustache Hérisson, Paris",
     fact: "Printed in 1813 — a year before the Treaty of Kiel wrenched Norway away from Denmark and handed it to the Swedish crown."
+  },
+  {
+    id: "beauplan-ukraina",
+    title: "Ukraina",
+    file: "Atlas Van der Hagen-KW1049B10 040-Delineatio Generalis CAMPORUM DESERTORUM vulgo UKRAINA, Cum adjacentibus Provinciis Bono publico erecta.jpeg",
+    focus: { x: 50, y: 50 },
+    target: { lat: 48.4, lng: 31.2 },
+    accept: ["ukraine"],
+    answerDisplay: "Ukraine",
+    year: "1648",
+    maker: "Guillaume Le Vasseur de Beauplan",
+    fact: "Beauplan's maps carried the name 'Ukraïna' — literally 'the borderland' — into Western Europe; he had spent years as a military engineer charting the Cossack frontier for the Polish crown."
+  },
+  {
+    id: "formosa-1640",
+    title: "Formosa",
+    file: "1640 Map of Formosa-Taiwan by Dutch 荷蘭人所繪福爾摩沙-臺灣.jpg",
+    focus: { x: 50, y: 50 },
+    target: { lat: 23.7, lng: 121.0 },
+    accept: ["taiwan"],
+    answerDisplay: "Taiwan (Formosa)",
+    year: "c. 1640",
+    maker: "Dutch East India Company",
+    fact: "The Dutch held a colony on Formosa from 1624 until Koxinga drove them out in 1662; 'Ilha Formosa' — 'beautiful island' — was the name Portuguese sailors had given it."
+  },
+  {
+    id: "ortelius-livoniae",
+    title: "Livoniae Nova Descriptio",
+    file: "LIVONIAE NOVA DESCRIPTIO 1573-1578.jpg",
+    focus: { x: 50, y: 50 },
+    target: { lat: 57.5, lng: 25.5 },
+    accept: ["latvia", "estonia"],
+    answerDisplay: "Livonia (Latvia / Estonia)",
+    year: "c. 1573",
+    maker: "Abraham Ortelius",
+    fact: "'Livonia' covered today's Latvia and Estonia — a Baltic land fought over for centuries by the Teutonic Knights, Poland, Sweden and Russia."
+  },
+  {
+    id: "sanson-colchis",
+    title: "Colchis, Iberia & Albania",
+    file: "A-3-37-47-Colchis-Black-Sea-CaspianIberia-Albania.jpg",
+    focus: { x: 50, y: 50 },
+    target: { lat: 42.0, lng: 44.0 },
+    accept: ["georgia", "armenia", "azerbaijan"],
+    answerDisplay: "the Caucasus (Georgia / Armenia / Azerbaijan)",
+    year: "1651",
+    maker: "Nicolas Sanson",
+    fact: "Colchis — the land of the Golden Fleece in Greek myth — is western Georgia; the ancient labels 'Iberia' and 'Albania' here mark Georgia and Azerbaijan, not their modern namesakes."
+  },
+  {
+    id: "lemoyne-floridae",
+    title: "Floridae Americae Provinciae",
+    file: "Floridae Americae provinciae recens & exactissima descriptio auctorè Iacobo le Moyne cui cognomen de Morgues, qui Laudōnierum, altera Gallorum in eam prouinciam nauigatione comitat est, atque LOC 2003623393.jpg",
+    focus: { x: 45, y: 50 },
+    target: { lat: 30.0, lng: -82.0 },
+    accept: ["united states", "usa"],
+    answerDisplay: "the United States (Florida)",
+    year: "1591",
+    maker: "Jacques Le Moyne de Morgues (engr. Theodor de Bry)",
+    fact: "Le Moyne survived France's short-lived Florida colony of the 1560s; his map, engraved by Theodor de Bry, shaped Europe's picture of the American Southeast for generations — its rivers and lakes largely imagined."
   }
 ];
