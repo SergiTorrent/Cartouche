@@ -9,10 +9,11 @@ on:
       - "assets/js/puzzles.js"
       - "scripts/verify_maps.py"
       - ".github/workflows/verify-maps.yml"
+  # Run on every PR into main. If this check is marked "required", it must be
+  # able to report on all PRs (not just ones touching the map files), or GitHub
+  # leaves those PRs "waiting for status" and blocks the merge.
   pull_request:
-    paths:
-      - "assets/js/puzzles.js"
-      - "scripts/verify_maps.py"
+    branches: [main]
   schedule:
     - cron: "0 6 * * 1"   # Mondays 06:00 UTC
   workflow_dispatch: {}

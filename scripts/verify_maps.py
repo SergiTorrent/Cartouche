@@ -10,7 +10,7 @@ friendly to Wikimedia's servers.
 
 Exit code is non-zero if any map fails, so this is CI-friendly.
 """
-import os, re, sys, time, urllib.parse, urllib.request, urllib.error
+import os, re, sys, time, socket, urllib.parse, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUZZLES_JS = os.path.join(ROOT, "assets", "js", "puzzles.js")
@@ -45,22 +45,33 @@ def filepath_url(name, width=WIDTH):
     return f"https://commons.wikimedia.org/wiki/Special:FilePath/{enc}?width={width}"
 
 
+TRANSIENT = {429, 500, 502, 503, 504}  # rate limiting / gateway hiccups — retry
+
 def check(url):
-    # Retry on 429 (rate limiting) with backoff before giving up.
-    for attempt in range(3):
+    # Retry transient failures (rate limits, 5xx gateways, dropped connections)
+    # with backoff, so a momentary blip on one host doesn't fail the whole run.
+    attempts = 4
+    last = None
+    for attempt in range(attempts):
         req = urllib.request.Request(url, method="HEAD", headers=ua_for(url))
         try:
             r = urllib.request.urlopen(req, timeout=30)
+            ct = r.headers.get("Content-Type", "")
+            if r.status != 200 or not ct.startswith("image/"):
+                raise RuntimeError(f"status {r.status}, content-type {ct}")
+            cl = r.headers.get("Content-Length", "")
+            return f"{ct}, {int(cl)//1024}KB" if cl.isdigit() else ct
         except urllib.error.HTTPError as e:
-            if e.code == 429 and attempt < 2:
-                time.sleep(15 * (attempt + 1))
-                continue
+            last = e
+            if e.code in TRANSIENT and attempt < attempts - 1:
+                time.sleep(6 * (attempt + 1)); continue
             raise
-        ct = r.headers.get("Content-Type", "")
-        if r.status != 200 or not ct.startswith("image/"):
-            raise RuntimeError(f"status {r.status}, content-type {ct}")
-        cl = r.headers.get("Content-Length", "")
-        return f"{ct}, {int(cl)//1024}KB" if cl.isdigit() else ct
+        except (urllib.error.URLError, ConnectionError, TimeoutError, socket.error) as e:
+            last = e  # e.g. broken pipe / connection reset — transient
+            if attempt < attempts - 1:
+                time.sleep(6 * (attempt + 1)); continue
+            raise
+    raise last
 
 
 def main():

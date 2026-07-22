@@ -8,6 +8,8 @@ eventually the decorative title *cartouche* that gives the place away.
 Built on public-domain maps from **Wikimedia Commons** and the **Library of
 Congress**. No build step, no backend — just static files.
 
+### ▶ Play: https://sergitorrent.github.io/Cartouche/
+
 > **Beta.** Playable end to end. One new map every day.
 
 ## How to play
