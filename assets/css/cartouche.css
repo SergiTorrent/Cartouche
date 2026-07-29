@@ -275,7 +275,9 @@ h1{
   border-color:var(--brass);
   background:linear-gradient(90deg, var(--brass) var(--fill,50%), transparent var(--fill,50%));
 }
-.log .dist{font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink-soft); white-space:nowrap;}
+/* Fixed, right-aligned width so the proximity bar keeps a stable column
+   regardless of how many digits the distance has (e.g. "475 km" vs "15,459 km"). */
+.log .dist{font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--ink-soft); white-space:nowrap; min-width:6em; text-align:right;}
 .log .dir{font-family:'JetBrains Mono', monospace; font-size:15px; width:2.2em; text-align:center;}
 
 .msg{margin-top:14px; font-style:italic; color:var(--ink-soft); font-size:15px; min-height:1.4em;}
