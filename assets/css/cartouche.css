@@ -291,6 +291,7 @@ h1{
 .reveal p{margin:0 0 10px; line-height:1.5;}
 .reveal a{color:var(--brass); font-weight:600;}
 
+.streak{margin:2px 0 10px; font-family:'JetBrains Mono', monospace; font-size:15px; font-weight:600; color:var(--seal);}
 .result-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:6px;}
 .btn{
   font-family:'IM Fell English SC', serif; font-size:16px; letter-spacing:.04em;

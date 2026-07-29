@@ -184,7 +184,12 @@
       hard: hardSetting()        // frozen at first guess; may change before then
     };
     const saved = read(playKeyFor(st), null);
-    if (saved && saved.puzzleId === puzzle.id) {
+    // Restore in-progress and finished DAILY plays (a finished daily stays
+    // locked until the next day). For PRACTICE, only resume an *in-progress*
+    // game — a finished practice map should start fresh so it stays replayable.
+    const restore = saved && saved.puzzleId === puzzle.id &&
+      !(st.mode === "practice" && saved.done);
+    if (restore) {
       st.stage = saved.stage;
       st.guesses = saved.guesses || [];
       st.done = !!saved.done;
@@ -215,7 +220,7 @@
     input: $("guessInput"), btn: $("guessBtn"), suggest: $("suggestions"),
     msg: $("msg"), log: $("log"),
     reveal: $("reveal"), revealTitle: $("revealTitle"), revealMeta: $("revealMeta"),
-    revealFact: $("revealFact"), revealSource: $("revealSource"),
+    revealFact: $("revealFact"), revealSource: $("revealSource"), streakLine: $("streakLine"),
     resultActions: $("resultActions"), shareBtn: $("shareBtn"), countdown: $("countdown"),
     againBtn: $("againBtn"), practiceBtn: $("practiceBtn"), todayBtn: $("todayBtn"),
     dayNum: $("dayNum"), dayDate: $("dayDate"), dayMode: $("dayMode"),
@@ -368,6 +373,16 @@
     if (state.mode === "daily" && justFinished && !state.counted) {
       recordStats();
       state.counted = true;
+    }
+    // Show the running win streak on a solved daily (Worldle-style).
+    if (el.streakLine) {
+      const s = read(K_STATS, defaultStats());
+      if (state.mode === "daily" && state.won && s.curStreak > 0) {
+        el.streakLine.textContent = `🔥 Win streak: ${s.curStreak} day${s.curStreak === 1 ? "" : "s"}`;
+        el.streakLine.hidden = false;
+      } else {
+        el.streakLine.hidden = true;
+      }
     }
     // Daily is time-gated (countdown to the next map); practice is unlimited
     // (offer another map right away).
