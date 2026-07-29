@@ -90,9 +90,9 @@ python scripts/add_map_nypl.py --pick 1 "map of ceylon"
 ## Current maps
 
 Run `python scripts/verify_maps.py` for the live list and status. As shipped,
-the beta includes 54 maps — 39 from Wikimedia Commons, 8 from the Library of
+the beta includes 59 maps — 44 from Wikimedia Commons, 8 from the Library of
 Congress, 4 from the New York Public Library, and 3 from Gallica (BnF) — about
-eight weeks before the rotation repeats. Grow this list and the "days until
+two months before the rotation repeats. Grow this list and the "days until
 repeat" grows with it. See [../docs/map-sources.md](../docs/map-sources.md) for
 the full list of usable public-domain repositories, each with its own
 `add_map_*.py` helper.

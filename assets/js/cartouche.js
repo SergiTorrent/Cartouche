@@ -82,16 +82,34 @@
   const ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
   const ARROWS_EMOJI = ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"];
   const arrowIdx = deg => Math.round(deg / 45) % 8;
-  // 0..5 proximity units, with a sharp falloff so only genuinely near guesses
-  // fill the bar. A linear globe-wide scale made far guesses (France→Mexico,
-  // ~9,000 km) look close; these thresholds are tuned to how countries sit.
-  function proximityUnits(dist) {
-    if (dist < 400) return 5;    // essentially on top of it
-    if (dist < 1200) return 4;   // neighbour
-    if (dist < 2500) return 3;   // same region
-    if (dist < 5000) return 2;   // same continent-ish
-    if (dist < 8500) return 1;   // warm
-    return 0;                    // far
+  // Continuous 0..5 proximity from distance, via piecewise-linear anchors.
+  // Keeps the sharp near/far feel of the old thresholds but returns a fraction,
+  // so the bar can show a partial box (à la Worldle) for finer distance detail.
+  const PROX_ANCHORS = [[0,5],[500,4.5],[1200,4],[2500,3],[5000,2],[8500,1],[13000,0]];
+  function proximity(dist) {
+    const a = PROX_ANCHORS;
+    if (dist <= a[0][0]) return 5;
+    for (let i = 1; i < a.length; i++) {
+      if (dist <= a[i][0]) {
+        const [d0, u0] = a[i - 1], [d1, u1] = a[i];
+        return u0 + (u1 - u0) * (dist - d0) / (d1 - d0);
+      }
+    }
+    return 0;
+  }
+  // 5-cell bar: full green cells, then one amber cell partially filled to the
+  // fraction, then empties — so the last box conveys the sub-unit distance.
+  function proxBarHTML(dist) {
+    const p = proximity(dist);
+    const full = Math.floor(p + 1e-9);
+    const frac = p - full;
+    let cells = "";
+    for (let i = 0; i < 5; i++) {
+      if (i < full) cells += '<span class="cell full"></span>';
+      else if (i === full && frac > 0.05) cells += `<span class="cell part" style="--fill:${Math.round(frac * 100)}%"></span>`;
+      else cells += '<span class="cell"></span>';
+    }
+    return `<span class="bar" aria-hidden="true">${cells}</span>`;
   }
 
   function findCountry(query) {
@@ -166,7 +184,12 @@
       hard: hardSetting()        // frozen at first guess; may change before then
     };
     const saved = read(playKeyFor(st), null);
-    if (saved && saved.puzzleId === puzzle.id) {
+    // Restore in-progress and finished DAILY plays (a finished daily stays
+    // locked until the next day). For PRACTICE, only resume an *in-progress*
+    // game — a finished practice map should start fresh so it stays replayable.
+    const restore = saved && saved.puzzleId === puzzle.id &&
+      !(st.mode === "practice" && saved.done);
+    if (restore) {
       st.stage = saved.stage;
       st.guesses = saved.guesses || [];
       st.done = !!saved.done;
@@ -197,7 +220,7 @@
     input: $("guessInput"), btn: $("guessBtn"), suggest: $("suggestions"),
     msg: $("msg"), log: $("log"),
     reveal: $("reveal"), revealTitle: $("revealTitle"), revealMeta: $("revealMeta"),
-    revealFact: $("revealFact"), revealSource: $("revealSource"),
+    revealFact: $("revealFact"), revealSource: $("revealSource"), streakLine: $("streakLine"),
     resultActions: $("resultActions"), shareBtn: $("shareBtn"), countdown: $("countdown"),
     againBtn: $("againBtn"), practiceBtn: $("practiceBtn"), todayBtn: $("todayBtn"),
     dayNum: $("dayNum"), dayDate: $("dayDate"), dayMode: $("dayMode"),
@@ -260,12 +283,10 @@
     if (g.correct) {
       li.innerHTML = `<span class="name">${g.name} — that's it 🎯</span>`;
     } else {
-      const units = proximityUnits(g.dist);
-      const prox = "▰".repeat(units) + "▱".repeat(5 - units);
       const dir = state.hard ? "" : `<span class="dir">${ARROWS[arrowIdx(g.dir)]}</span>`;
       li.innerHTML = `
         <span class="name">${g.name}</span>
-        <span class="prox">${prox}</span>
+        ${proxBarHTML(g.dist)}
         <span class="dist">${Math.round(g.dist).toLocaleString("en-US")} km</span>
         ${dir}`;
     }
@@ -353,6 +374,16 @@
       recordStats();
       state.counted = true;
     }
+    // Show the running win streak on a solved daily (Worldle-style).
+    if (el.streakLine) {
+      const s = read(K_STATS, defaultStats());
+      if (state.mode === "daily" && state.won && s.curStreak > 0) {
+        el.streakLine.textContent = `🔥 Win streak: ${s.curStreak} day${s.curStreak === 1 ? "" : "s"}`;
+        el.streakLine.hidden = false;
+      } else {
+        el.streakLine.hidden = true;
+      }
+    }
     // Daily is time-gated (countdown to the next map); practice is unlimited
     // (offer another map right away).
     if (state.mode === "daily") {
@@ -408,11 +439,21 @@
     const head = `Cartouche #${state.dayIndex + 1}  ${score}/${MAX_GUESSES}` + (flags ? `  ${flags}` : "");
     const rows = state.guesses.map(g => {
       if (g.correct) return "🟩🟩🟩🟩🟩🎯";
-      const u = proximityUnits(g.dist);
-      const bar = "🟩".repeat(u) + "⬜".repeat(5 - u);
+      // full green boxes, one 🟨 for a meaningful partial, then empties
+      const p = proximity(g.dist);
+      const full = Math.floor(p + 1e-9);
+      const half = (p - full >= 0.25 && full < 5) ? 1 : 0;
+      const bar = "🟩".repeat(full) + "🟨".repeat(half) + "⬜".repeat(Math.max(0, 5 - full - half));
       return state.hard ? bar : bar + ARROWS_EMOJI[arrowIdx(g.dir)]; // no arrow in hard mode
     });
-    return `${head}\n${rows.join("\n")}\n${SITE_URL}`;
+    const lines = [head, ...rows];
+    // Win-streak brag line (daily wins only — practice/losses don't count).
+    if (state.mode === "daily" && state.won) {
+      const s = read(K_STATS, defaultStats());
+      if (s.curStreak > 0) lines.push(`🔥 Win streak: ${s.curStreak}`);
+    }
+    lines.push(SITE_URL);
+    return lines.join("\n");
   }
   async function share() {
     const text = buildShare();
