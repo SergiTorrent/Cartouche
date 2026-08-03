@@ -101,7 +101,7 @@ window.CARTOUCHE_PUZZLES = [
   {
     id: "ortelius-eryn",
     title: "Eryn — the Irish Isle",
-    file: "Ortelius - Eryn, Britannicae Insulae.jpg",
+    file: "Abraham Ortelius, Hiberniae, Britannicae Insulae, Nova Descriptio. Eryn. Irlandt (FL35475086 2582119).jpg",
     focus: { x: 50, y: 50 },
     target: { lat: 53.4, lng: -8.2 },
     accept: ["ireland"],
@@ -196,15 +196,15 @@ window.CARTOUCHE_PUZZLES = [
   },
   {
     id: "italiae-novissima",
-    title: "Italiae Novissima Descriptio",
-    file: "Bodleian Libraries, Italiae Novissima descriptio.jpg",
+    title: "Nova Italiae Delineatio",
+    file: "Joan Blaeu, Nova Italiae delineatio (FL37479416 2590629).jpg",
     focus: { x: 45, y: 50 },
     target: { lat: 42.8, lng: 12.8 },
     accept: ["italy"],
     answerDisplay: "Italy",
-    year: "1606",
-    maker: "Abraham Ortelius (after Giacomo Gastaldi)",
-    fact: "The unmistakable boot, after Giacomo Gastaldi — the most influential Italian cartographer of the 1500s, whose surveys were copied across Europe for a century."
+    year: "c. 1640",
+    maker: "Joan Blaeu",
+    fact: "The unmistakable boot, drawn by Joan Blaeu of Amsterdam — whose workshop produced the Atlas Maior, the grandest and most expensive atlas of the Dutch Golden Age."
   },
   {
     id: "mercator-terra-sancta",

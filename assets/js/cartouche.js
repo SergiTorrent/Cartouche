@@ -56,7 +56,10 @@
   function encFile(file) { return encodeURIComponent(file.replace(/ /g, "_")); }
   function imageURL(p, width) {
     if (p.image) return p.image;                 // pre-built URL (already sized)
-    return `https://commons.wikimedia.org/wiki/Special:FilePath/${encFile(p.file)}?width=${width || 1600}`;
+    // The tightest crop renders the image ~5.5× the viewport width, so fetch a
+    // large thumbnail (up to the source's native size) to stay sharp at max
+    // zoom. Wikimedia just returns the native size if it's smaller.
+    return `https://commons.wikimedia.org/wiki/Special:FilePath/${encFile(p.file)}?width=${width || 2560}`;
   }
   function sourceURL(p) {
     if (p.source) return p.source;
